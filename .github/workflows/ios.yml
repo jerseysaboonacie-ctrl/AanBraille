@@ -1,0 +1,35 @@
+name: iOS simulator check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'mobile/ios/**'
+      - 'release/**'
+      - '.github/workflows/ios.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build for iPhone and iPad with no distribution credentials
+        run: |
+          xcodebuild -project mobile/ios/ThaiBraille.xcodeproj \
+            -scheme ThaiBraille -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO build
+      - name: Verify the app contains the current offline reader
+        run: |
+          app="$RUNNER_TEMP/DerivedData/Build/Products/Debug-iphonesimulator/ThaiBraille.app"
+          test -x "$app/ThaiBraille"
+          cmp release/index.html "$app/release/index.html"
+          plutil -lint "$app/Info.plist"
