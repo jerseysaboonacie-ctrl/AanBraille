@@ -869,6 +869,198 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
       body:has(#printableWorksheetContainer:not(:empty)) > :not(#printableWorksheetContainer) { display:none !important; }
     }
   </style>
+  <style>
+    /* One document serves the desktop site, split views and installed readers. */
+    .nav-short { display:none; }
+    #photoActions button { display:inline-flex; align-items:center; justify-content:center; gap:.45rem; }
+    #photoActions svg { flex:none; }
+    #chartFilters { flex-wrap:wrap; gap:4px; overflow:visible; }
+    #chartFilters button { margin:0; white-space:normal; }
+    #viewChart > div:has(#chartFilters) { flex-wrap:wrap; }
+    #viewChart > div:has(#chartFilters) > :first-child { min-width:min(100%,185px); }
+    #chartSearchInput { text-overflow:ellipsis; }
+    #importModal > div, #feedbackModal > div { max-height:calc(100vh - 2rem); max-height:calc(100dvh - 2rem);
+      overflow:auto; overscroll-behavior:contain; }
+    #cameraViewfinderBox { width:100%; max-width:100%; min-width:0; }
+    #cameraModal > div, #cameraModal > div > div, #classTools, #brfImportDialog { min-width:0; }
+    #cameraModal > div > div:first-child { flex-shrink:0; }
+    #cameraModal > div > div:nth-child(2) { min-height:0; overscroll-behavior:contain; }
+    #cameraViewfinderBox:has(#scannerVideo:not(.hidden)) { aspect-ratio:auto; height:clamp(180px,45dvh,560px); }
+    #cameraControlsBar > div { flex-wrap:wrap; }
+    #privacyGuide { margin:auto; width:min(94vw,42rem); padding:0; border-radius:20px;
+      max-height:90vh; max-height:90dvh; overscroll-behavior:contain; overflow-y:auto; color:inherit; background:white; }
+    #privacyGuide::backdrop { background:rgb(0 0 0 / .52); }
+    .dark #privacyGuide, .dark #privacyGuide > header { background:#1c1c1e; }
+    #privacyGuide > header { display:flex; gap:.5rem; padding:8px 18px; align-items:center;
+      justify-content:space-between; position:sticky; top:0; background:white; border-bottom:1px solid #8884; }
+    #privacyGuide button, .policy-button { min-height:48px; color:#005dbb; font-weight:600; }
+    #privacyGuide article { padding:0 1.15rem 1.5rem; font-size:1rem; line-height:1.65; overflow-wrap:anywhere; }
+    #privacyGuide h2, #privacyGuide h3 { font-weight:700; }
+    #privacyGuide h3 { margin-top:1rem; }
+    #privacyGuide a { color:#005dbb; text-decoration:underline; }
+    .dark #privacyGuide button, .dark #privacyGuide a, .dark .policy-button { color:#83c2ff; }
+    @media screen and (max-width:1024px), screen and (pointer:coarse) {
+      html { scroll-padding-top:112px; -webkit-text-size-adjust:100%; }
+      body { --accent:#005fc7; --subtle:#555e6d; --tint:#e9f2ff; --surface:#fff; }
+      .dark body { --accent:#87c3ff; --subtle:#c1c7d1; --tint:#182f4a; --surface:#1c1c1e; }
+      body > header { background:var(--surface); }
+      body select, body input[type=text], #brfFileInput { height:48px; }
+      #viewAbout a, #privacyGuide a { display:inline-flex; align-items:center; min-height:48px; }
+      #modalBrailleDetails summary { min-height:48px; padding-block:13px; }
+      #cameraModal button, #viewStudio button { min-height:48px; }
+      body > header > div { padding-block:3px; height:auto; }
+      body > header button, main button, footer button, body [role=dialog] button, body dialog button,
+      body button[id], body select, main summary, body label:has(input[type=checkbox]),
+      #viewfinderPlaceholder label, #installLinks a { min-height:48px; min-width:48px; }
+      body select, body input:not([type=checkbox]):not([type=radio]), body textarea {
+        max-width:100%; font-size:16px !important; }
+      body select, #voicePanel select { padding-inline:10px; padding-block:6px; }
+      body button, body summary, body select, #installLinks a { touch-action:manipulation; }
+      body button { overflow-wrap:anywhere; }
+      body :is(main,footer) :is(div,span,p) { min-width:0; }
+      body main { padding-block:18px; }
+      main > section:not(.hidden) { margin-top:0 !important; }
+      #viewStudio > :first-child { padding-top:0; }
+      #mainSectionTitle { line-height:1.35; }
+      #mainSectionSub, #viewStudio [data-i18n="imageHeroSub"], #viewLearning p, #viewChart p,
+      #viewAbout p, #offlineState, body > header nav button:not([aria-current]) { color:var(--subtle); }
+      :is(main,dialog,[role=dialog]) :is(.flex,.grid) > button, #viewfinderPlaceholder label { max-width:100%; }
+      #btnLangTH, #btnLangEN, #btnThemeToggle, #installGuide #dismissInstall { padding:0 8px; }
+      #btnThemeToggle { display:grid; place-items:center; }
+      #btnLangTH, #btnLangEN { font-size:14px; }
+      #btnModeBrailleToThai, #btnModeThaiToBraille, #tabB2TImage, #tabB2TText { justify-content:center;
+        font-size:14px; gap:.35rem; padding:6px 12px; }
+      :is(#viewStudio,#viewChart) button[aria-pressed=true] { color:var(--accent); font-weight:700; }
+      #viewStudio button[aria-pressed=false] { color:var(--subtle); }
+      #viewStudio > div:first-child > div:last-child { flex-shrink:0; }
+      .class-strip { gap:6px 10px; }
+      #offlineState { font-size:13px; line-height:1.5; }
+      #offlineState[data-ready=true] { color:#086542; }
+      .dark #offlineState[data-ready=true] { color:#79dcb2; }
+      #mathMode { border:1px solid #8885; border-radius:12px; }
+      #subPanelB2TImage > :first-child { flex-direction:column; align-items:stretch; }
+      #photoActions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+      #photoActions button { min-height:52px; padding:8px 6px; font-size:15px; line-height:1.4;
+        color:var(--accent); background:var(--tint); }
+      #photoActions button[onclick="openCameraModal()"] { order:-1; color:white; background:#0065ce; }
+      #photoActions button:active { filter:brightness(.88); }
+      #subPanelB2TImage [data-i18n="imageHeroSub"] { font-size:14px; line-height:1.55; }
+      #subPanelB2TImage summary { line-height:1.5; padding:13px 0; font-size:14px; color:var(--subtle); }
+      #chartFilters { display:flex; flex-wrap:wrap; width:100%; gap:6px; }
+      #chartFilters button { flex:1 0 auto; font-size:14px; padding:6px 12px; border-radius:12px; }
+      #chartFilters button[aria-pressed=true] { background:var(--tint); }
+      #viewChart [onclick^="handleChartCardClick"] { text-align:start; flex-wrap:wrap; gap:6px; }
+      #installLinks a { display:inline-flex; align-items:center; }
+      #installGuide button, body #classTools button { min-height:48px; }
+      #brfImportDialog, #classTools, #feedbackModal > div, #importModal > div { overflow-wrap:anywhere; }
+      #brfImportDialog label:has(input[type=checkbox]), #classTools label:has(input[type=checkbox]) {
+        display:flex; align-items:center; gap:6px; }
+      input[type=checkbox] { flex:none; }
+      #classTools .tools-row > *, #brfFileInput { max-width:100%; }
+      #outputBar > div, #largeTextControlBar, #largeTextControlBar > div, #imageScanResultCard > div,
+      #imageScanResultCard > div > div, #outputMinimizedBanner, #viewStudio > div:last-child > div:first-child,
+      footer button + div, footer > div > div:last-child > div:last-child { flex-wrap:wrap; }
+      #outputBar button { justify-content:center; border-radius:13px; }
+      #cameraModal > div { max-height:calc(100dvh - 24px); }
+      #cameraModal > div > div:first-child { padding:6px 10px 6px 16px; }
+      #viewfinderPlaceholder label { display:inline-flex; align-items:center; }
+      #viewfinderPlaceholder > div:last-child { flex-wrap:wrap; }
+      #cameraViewfinderBox:has(#viewfinderPlaceholder:not(.hidden)) { aspect-ratio:auto; min-height:230px; }
+      #cameraControlsBar > div:first-child { gap:4px; }
+      #cameraControlsBar > div:first-child > button { margin:0; }
+      #viewAbout, #viewChart, #viewLearning, #imageScanSummaryText, #inspectionSubtitle { overflow-wrap:anywhere; }
+      #viewChart > div:nth-child(2) { flex-direction:column; align-items:stretch; }
+      #viewChart > div:nth-child(2) > div:first-child { width:100%; flex:auto; }
+      #viewLearning button, #viewChart button { line-height:1.45; }
+      .dark #chartFilters button:not([aria-pressed=true]) { color:var(--subtle); }
+    }
+    @media screen and (max-width:900px) {
+      body > header > div { flex-wrap:wrap; gap:0; }
+      body > header nav.flex { width:100%; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:2px; overflow:visible; }
+      body > header nav button { margin:0 !important; padding:4px !important; white-space:normal; font-size:13px; border-radius:12px; }
+      body > header nav button[aria-current] { background:var(--tint); color:var(--accent); }
+      #viewStudio > div:first-child { align-items:stretch; }
+      #viewStudio > div:first-child > div:last-child { align-self:center; }
+      .class-actions { gap:0 12px; font-size:14px; }
+    }
+    @media screen and (max-width:740px) {
+      body > header > div { padding-inline:12px; }
+      .nav-long { display:none; }
+      .nav-short { display:flex; flex-direction:column; align-items:center; gap:2px; line-height:1.35; }
+      .nav-short svg { width:20px; height:20px; }
+      #btnModeBrailleToThai, #btnModeThaiToBraille, #tabB2TImage, #tabB2TText { min-width:0; }
+      #viewStudio > #workspaceBrailleToThai > div { padding-bottom:12px; }
+      #mainResultDisplay { word-break:normal; }
+      #viewStudio .class-actions button { padding-inline:4px; }
+      #cameraControlsBar > div { min-width:0; }
+      #viewStudio .class-actions:has(#installApp:not([hidden])) { display:grid; grid-template-columns:repeat(auto-fit,minmax(105px,1fr)); }
+      #installApp { justify-content:center; }
+      #viewStudio:not(.hidden) { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:center; }
+      #viewStudio > div { grid-column:1/-1; margin-top:0; min-width:0; }
+      #viewStudio .class-strip { display:contents; }
+      #viewStudio .class-actions { grid-column:1/-1; order:1; width:100%; margin:0; gap:4px 8px;
+        justify-content:space-evenly; font-size:13px; align-items:center; }
+      #viewStudio > div:nth-child(n+5) { order:2; }
+      #viewStudio > div:first-child { flex-direction:column; gap:12px; }
+      #mainSectionTitle { font-size:clamp(19px,5.4vw,23px); }
+      #mainSectionSub { display:none; }
+      #viewStudio > div:first-child > div:last-child { width:100%; border-radius:16px; }
+      #viewStudio > div:first-child > div:last-child > button { flex:1; padding:5px; border-radius:12px; }
+      #viewStudio > div:first-child > div:last-child > button > span:first-child { display:none; }
+      #workspaceBrailleToThai > div > div:first-child > div:first-child { display:none; }
+      #workspaceBrailleToThai > div > div:first-child > div:last-child { display:flex; width:100%; }
+      #tabB2TImage, #tabB2TText { flex:1; padding:4px; }
+      #tabB2TImage > span:first-child, #tabB2TText > span:first-child { display:none; }
+      #workspaceBrailleToThai > div > div:first-child { border:0; padding:0; }
+      #workspaceBrailleToThai > div > * + *, #subPanelB2TImage > * + * { margin-top:12px; }
+      #workspaceBrailleToThai > div { padding:14px 14px 4px; }
+      #thaiGradeBar { justify-content:space-between; gap:6px; }
+      #thaiGradeSelect { flex:1 1 180px; min-width:0; padding-inline:8px; }
+      #mathMode { justify-self:end; max-width:50vw; }
+      #photoActions { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+      #photoActions button[onclick="openCameraModal()"] { grid-column:1/-1; }
+      #subPanelB2TImage [data-i18n="imageHeroTitle"] { display:none; }
+      #subPanelB2TImage [data-i18n="imageHeroSub"] { margin-top:0; }
+      #mainDropzone { display:none; }
+      #subPanelB2TImage details { margin-top:4px; }
+      #subPanelB2TText { padding-bottom:10px; }
+      #subPanelB2TText > div:first-child, #subPanelB2TText > div:first-child > div { flex-wrap:wrap; }
+      #chartFilters { gap:4px; }
+      #chartFilters button { font-size:13px; padding:6px 8px; flex-basis:29%; }
+      #viewChart h2, #viewLearning h2 { line-height:1.6; }
+      #viewChart > div:first-child > button, #viewLearning > div:first-child > button { display:none; }
+      #viewChart > div > div > span:last-child { flex-shrink:0; }
+      #outputBar > div:last-child { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100%; }
+      #outputBar > div:last-child > div { display:none; }
+      #outputBar button { white-space:normal; padding:6px; }
+      #outputBar button[onclick="openFeedbackModal()"] { background:#8881; }
+      #outputBar button[onclick="openFeedbackModal()"] svg { display:inline-block; }
+      #largeTextControlBar > div, #imageScanResultCard > div > div:last-child { max-width:100%; gap:4px; }
+      #imageScanResultCard > div > div > button { margin:0; }
+      #imageScanResultCard > div > div:first-child { align-items:start; flex-wrap:nowrap; }
+      #largeTextControlBar button { white-space:normal; }
+      footer > div > div:last-child > div:last-child { justify-content:center; }
+    }
+    @media screen and (max-width:375px) {
+      body main { padding:12px 10px; }
+      #photoActions button { font-size:14px; gap:4px; }
+      #photoActions svg { width:18px; }
+      #viewStudio #workspaceBrailleToThai > div { padding:10px 10px 4px; }
+      #viewStudio .class-actions:has(#installApp:not([hidden])) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      #viewStudio .class-actions:not(:has(#installApp:not([hidden]))) { display:flex; }
+      #btnModeBrailleToThai, #btnModeThaiToBraille { font-size:13px; }
+      #viewfinderPlaceholder { padding:8px; }
+      #viewfinderPlaceholder > div:last-child { gap:4px; }
+      #viewfinderPlaceholder :is(label,button) { padding-inline:10px; }
+    }
+    @media screen and (max-height:500px) and (orientation:landscape) {
+      body > header { position:static; }
+      html { scroll-padding-top:8px; }
+      body > header nav { width:100%; }
+      .nav-short svg { display:none; }
+      #cameraModal > div > div:first-child p { display:none; }
+    }
+  </style>
 </head>
 
 <body
@@ -903,23 +1095,23 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
       <nav class="flex items-center space-x-1" aria-label="เมนูหลัก">
         <button id="navStudio" onclick="switchView('studio')"
           class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition bg-black/[0.05] dark:bg-white/[0.1] text-[#1d1d1f] dark:text-white"
-          data-i18n="navStudio">
-          แปลงข้อความ
+          aria-current="page"><span class="nav-long" data-i18n="navStudio">แปลงข้อความ</span>
+          <span class="nav-short"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v2M3 17v2a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-2M3 12h18M8 8h1m6 8h1"/></svg><span data-th="แปล" data-en="Translate"></span></span>
         </button>
         <button id="navLearning" onclick="switchView('learning')"
           class="px-3.5 py-1.5 rounded-full text-xs font-medium text-[#86868b] dark:text-[#a1a1a6] hover:text-[#1d1d1f] dark:hover:text-white hover:bg-black/[0.03] dark:hover:bg-white/[0.05] transition"
-          data-i18n="navLearning">
-          โหมดการเรียนรู้
+          ><span class="nav-long" data-i18n="navLearning">โหมดการเรียนรู้</span>
+          <span class="nav-short"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1Zm0 0v14"/></svg><span data-th="ฝึกอ่าน" data-en="Learn"></span></span>
         </button>
         <button id="navChart" onclick="switchView('chart')"
           class="px-3.5 py-1.5 rounded-full text-xs font-medium text-[#86868b] dark:text-[#a1a1a6] hover:text-[#1d1d1f] dark:hover:text-white hover:bg-black/[0.03] dark:hover:bg-white/[0.05] transition"
-          data-i18n="navChart">
-          ตารางเทียบอักษร
+          ><span class="nav-long" data-i18n="navChart">ตารางเทียบอักษร</span>
+          <span class="nav-short"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="5" r="1.9"/><circle cx="8" cy="12" r="1.9"/><circle cx="8" cy="19" r="1.9"/><circle cx="16" cy="5" r="1.9"/><circle cx="16" cy="12" r="1.9"/><circle cx="16" cy="19" r="1.9"/></svg><span data-th="ตาราง" data-en="Chart"></span></span>
         </button>
         <button id="navAbout" onclick="switchView('about')"
           class="px-3.5 py-1.5 rounded-full text-xs font-medium text-[#86868b] dark:text-[#a1a1a6] hover:text-[#1d1d1f] dark:hover:text-white hover:bg-black/[0.03] dark:hover:bg-white/[0.05] transition"
-          data-i18n="navAbout">
-          เกี่ยวกับและเทคโนโลยี
+          ><span class="nav-long" data-i18n="navAbout">เกี่ยวกับและเทคโนโลยี</span>
+          <span class="nav-short"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.25"/></svg><span data-th="เกี่ยวกับ" data-en="About"></span></span>
         </button>
       </nav>
 
@@ -1206,23 +1398,23 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
               </div>
 
               <!-- Action Buttons -->
-              <div class="flex flex-wrap items-center gap-2">
+              <div id="photoActions" class="flex flex-wrap items-center gap-2">
                 <input type="file" id="directPhotoInput" accept="image/*" class="hidden"
                   onchange="handleDirectPhotoUpload(event)">
 
                 <button onclick="triggerDirectPhotoSelect()"
                   class="px-4 py-2 rounded-xl text-xs font-semibold bg-black/[0.04] dark:bg-white/[0.08] hover:bg-black/[0.08] dark:hover:bg-white/[0.12] text-[#1d1d1f] dark:text-white transition flex items-center gap-2"
                   data-tooltip="tipUploadPhoto">
-                  <span>📁</span>
+                  <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.5"/><path d="m4 18 4.5-4.5 3 3L16 12l5 5"/></svg>
                   <span data-i18n="btnUploadPhoto">เลือกรูปภาพ</span>
                 </button>
 
-                <button type="button" onclick="openBrfImport()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-black/[0.04] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white" data-i18n="btnImportBrf">เปิดไฟล์เบรลล์ .brf</button>
+                <button type="button" onclick="openBrfImport()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-black/[0.04] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white" ><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4a2 2 0 0 1 2-2h7l5 5v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2ZM14 2v6h5M9 12h6m-6 4h4"/></svg><span data-th="เปิดไฟล์ BRF" data-en="Open BRF"></span></button>
 
                 <button onclick="openCameraModal()"
                   class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#0071e3] hover:bg-[#0077ed] active:bg-[#0062c4] text-white transition flex items-center gap-2 shadow-sm"
                   data-tooltip="tipCamera">
-                  <span>📸</span>
+                  <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg>
                   <span data-i18n="btnScanCamera">สแกนกล้องสด</span>
                 </button>
               </div>
@@ -1535,7 +1727,7 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
         class="bg-white dark:bg-[#1c1c1e] border border-black/[0.08] dark:border-white/[0.08] rounded-2xl p-4 sm:p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] space-y-4">
 
         <!-- Output Header Toolbar -->
-        <div class="flex items-center justify-between flex-wrap gap-2">
+        <div id="outputBar" class="flex items-center justify-between flex-wrap gap-2">
           <div class="flex items-center flex-wrap gap-1.5 sm:gap-2">
             <span class="text-xs font-semibold text-[#86868b] dark:text-[#a1a1a6] uppercase tracking-wider"
               id="outputCardLabel" data-i18n="outputLabelThai">
@@ -1628,7 +1820,7 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
 
             <!-- Quiet Utility: Report Wrong Translation -->
             <button onclick="openFeedbackModal()" class="p-1.5 text-[#86868b] hover:text-amber-600 transition"
-              title="แจ้งข้อผิดพลาดการแปล">
+              title="คำแก้ไข / Correction" aria-label="คำแก้ไข / Correction">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                   d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -1842,7 +2034,7 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
               <span id="statQuizStreak" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">🔥 0
                 ต่อเนื่อง</span>
             </div>
-            <p class="text-[10px] text-[#86868b] dark:text-[#a1a1a6]">ตอบถูกสะสม +10 คะแนนต่อคำ</p>
+            <p class="text-[10px] text-[#86868b] dark:text-[#a1a1a6]" data-th="ตอบถูกสะสม +10 คะแนนต่อคำ" data-en="Earn 10 points for each correct word."></p>
           </div>
 
           <!-- Metric 3: Total Lookups -->
@@ -1855,7 +2047,7 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
               <span id="statTotalLookups" class="text-xl font-bold text-[#1d1d1f] dark:text-white">0 ครั้ง</span>
               <span id="learningSaveStatus" class="text-xs font-medium text-[#86868b]">บันทึกอัตโนมัติ</span>
             </div>
-            <p class="text-[10px] text-[#86868b] dark:text-[#a1a1a6]">เมื่อแตะดูจุดในตารางหรือสตูดิโอ</p>
+            <p class="text-[10px] text-[#86868b] dark:text-[#a1a1a6]" data-th="เมื่อแตะดูจุดในตารางหรือสตูดิโอ" data-en="Counts taps on letters in the chart or reader."></p>
           </div>
         </div>
 
@@ -2132,8 +2324,8 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
         </div>
 
         <!-- Category Filter Pills -->
-        <div class="flex items-center space-x-1.5 overflow-x-auto pb-1 md:pb-0 text-xs font-semibold shrink-0">
-          <button id="filterBtnAll" onclick="setChartCategoryFilter('all')"
+        <div id="chartFilters" class="flex items-center space-x-1.5 overflow-x-auto pb-1 md:pb-0 text-xs font-semibold shrink-0">
+          <button id="filterBtnAll" aria-pressed="true" onclick="setChartCategoryFilter('all')"
             class="px-3.5 py-1.5 rounded-full transition bg-black/[0.08] dark:bg-white/[0.15] text-[#1d1d1f] dark:text-white shadow-sm"
             data-i18n="filterAll">
             ทั้งหมด
@@ -2239,6 +2431,7 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
         </p>
       </div>
 
+      <button type="button" class="policy-button" aria-haspopup="dialog" aria-controls="privacyGuide" onclick="openPrivacyGuide()" data-th="นโยบายความเป็นส่วนตัวและการติดต่อ" data-en="Privacy policy and support"></button>
       <p id="installLinks" class="no-print text-sm" hidden>
         <span data-th="ติดตั้ง ThaiBraille" data-en="Install ThaiBraille"></span>
         <a href="?install=ios" lang="en">iPhone / iPad</a> · <a href="?install=android" lang="en">Android</a>
@@ -2629,11 +2822,12 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
           <span>ThaiBraille Studio • มาตรฐานอักษรเบรลล์ไทย (TAB) & Liblouis</span>
         </div>
         <div class="flex items-center space-x-3">
+          <button type="button" class="policy-button" aria-haspopup="dialog" aria-controls="privacyGuide" onclick="openPrivacyGuide()" data-th="ความเป็นส่วนตัว" data-en="Privacy"></button>
           <button onclick="switchView('about')"
-            class="hover:text-[#1d1d1f] dark:hover:text-white transition">เกี่ยวกับและเทคโนโลยี</button>
+            class="hover:text-[#1d1d1f] dark:hover:text-white transition" data-th="เกี่ยวกับ" data-en="About">เกี่ยวกับ</button>
           <span>•</span>
           <button onclick="openFeedbackModal()"
-            class="hover:text-[#1d1d1f] dark:hover:text-white transition">แจ้งข้อผิดพลาดการแปล</button>
+            class="hover:text-[#1d1d1f] dark:hover:text-white transition" data-th="จดคำแปลที่แก้ไข" data-en="Translation correction">จดคำแปลที่แก้ไข</button>
         </div>
       </div>
 
@@ -2727,6 +2921,37 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
     </div>
   </div>
 
+  <dialog id="privacyGuide" class="no-print" aria-labelledby="privacyHeading">
+    <header>
+      <h2 id="privacyHeading" data-th="นโยบายความเป็นส่วนตัว" data-en="Privacy policy"></h2>
+      <button type="button" autofocus onclick="toolEl('privacyGuide').close()" data-th="ปิด" data-en="Close"></button>
+    </header>
+    <article>
+      <section lang="th"><h3>ภาพและเอกสารของผู้เรียน</h3>
+<p>ThaiBraille (AanBraille) พัฒนาโดยเนวี่และ Navin ใช้งานได้โดยไม่ต้องสมัครบัญชี แอปขอใช้กล้องเมื่อคุณเลือกสแกนเท่านั้น คุณเลือกเปิดภาพหรือไฟล์แทนได้ ระบบอ่านจุดและแปลข้อความในเครื่อง ทีมพัฒนาไม่ได้รับภาพ ข้อความ หรือไฟล์ของคุณจากการสแกน ไม่มีโฆษณาหรือตัวติดตามเพื่อการตลาด</p>
+<h3>ข้อมูลที่เก็บในเครื่อง</h3>
+<p>แอปจำการตั้งค่า คำอ่าน และความคืบหน้าในการฝึก สถิติในเครื่องบันทึกประเภทงาน สถานะ และเวลาที่ใช้แปลสูงสุด 2,000 รายการ โดยไม่บันทึกเนื้อหาหรือชื่อไฟล์ ปิดหรือล้างได้ที่ “สถิติในเครื่อง”</p>
+<p>ระบบเก็บตัวอย่างภาพหรือข้อความแยกต่างหากได้สูงสุด 20 รายการ เมื่อคุณเลือกบันทึกและยืนยันสิทธิ์เท่านั้น ลบชื่อและข้อมูลส่วนตัวก่อนบันทึก ผู้ที่เข้าถึงเครื่องอาจเปิดดูได้ ลบได้ที่ “สถิติในเครื่อง” แล้วเลือก “ลบตัวอย่างทั้งหมด” ข้อมูลที่บันทึกไว้จะอยู่จนกว่าจะถูกลบ ล้างข้อมูลแอปหรือเว็บไซต์เพื่อลบข้อมูลที่เหลือ</p>
+<h3>เสียงอ่านและการส่งออก</h3>
+<p>เสียงอ่านใช้เสียงในเครื่องเป็นค่าเริ่มต้น หากคุณเปิดเสียงออนไลน์ในเว็บแอป ข้อความที่กดฟังอาจถูกส่งไปยังผู้ให้บริการเสียง หรือ Microsoft เมื่อใช้เซิร์ฟเวอร์ Azure ของคุณ ขออนุญาตก่อนใช้กับงานนักเรียน</p>
+<p>เมื่อคัดลอก พิมพ์ ส่งออก หรือแชร์ ข้อมูลจะไปยังคลิปบอร์ด เครื่องพิมพ์ หรือปลายทางที่คุณเลือก ลบสำเนาที่ปลายทางแยกต่างหาก เว็บไซต์และลิงก์ดาวน์โหลดให้บริการผ่าน GitHub Pages ซึ่งอาจบันทึกที่อยู่ IP เพื่อความปลอดภัย</p>
+<h3>ติดต่อทีมพัฒนา</h3>
+<p>สอบถามโดยไม่ระบุข้อมูลส่วนตัวได้ทาง GitHub ซึ่งเป็นพื้นที่สาธารณะ ห้ามโพสต์ภาพหรือข้อมูลของนักเรียน</p></section>
+      <section lang="en"><h3>Student photos and documents</h3>
+<p>Navie and Navin built ThaiBraille (AanBraille). You can use it without an account. Camera access is for scanning a page. You can decline and choose a photo or file instead. Dot recognition and translation run on your device. Scanning does not send photos, files or text to the developers. The reader has no ads or marketing trackers.</p>
+<h3>What stays on your device</h3>
+<p>The reader remembers settings, pronunciation rules and learning progress. Local activity records the input type, result status and translation time for up to 2,000 events. It excludes filenames and content. Use Local activity to turn recording off or clear the log.</p>
+<p>Save sample stores up to 20 selected photos or texts separately, only after you confirm permission. Remove identifying details first. Other people using this device may see saved work. Choose Local activity → Delete all samples to erase it. Saved data remains until removed. Clear app or site data to erase remaining settings and records.</p>
+<h3>Speech and sharing</h3>
+<p>Speech uses a device voice by default. If you enable online voices in the web reader, text you play may go to your browser’s voice provider or to Microsoft when your local Azure server is configured. Get permission before using online speech with student work.</p>
+<p>Copy, print, export and share send content to the clipboard, printer or destination you choose. Remove those copies separately. GitHub Pages hosts the website and downloads and may log IP addresses for security.</p>
+<h3>Contact the developers</h3>
+<p>Ask general privacy or support questions on GitHub. Issues are public. Never post student work, photos or personal information.</p></section>
+      <p>27 ธ.ค. 2569 · 27 Dec 2026</p>
+      <p><a href="https://github.com/jerseysaboonacie-ctrl/AanBraille/issues" rel="noreferrer">ติดต่อทีมงาน / GitHub support</a></p>
+      <p><a href="https://jerseysaboonacie-ctrl.github.io/AanBraille/privacy.html" rel="noreferrer" data-th="อ่านนโยบายออนไลน์" data-en="Open the public policy"></a></p>
+    </article>
+  </dialog>
   <dialog id="installGuide" class="no-print" aria-labelledby="installTitle">
     <div class="install-row">
       <img class="install-logo" id="installLogo" alt="" width="44" height="44">
@@ -2910,7 +3135,7 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
           </p>
         </div>
 
-        <button onclick="closeCameraModal()"
+        <button onclick="closeCameraModal()" aria-label="ปิดกล้อง / Close camera"
           class="p-1 rounded-full text-[#86868b] hover:text-[#1d1d1f] dark:hover:text-white transition">
           ✕
         </button>
@@ -2924,7 +3149,7 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
           ondragover="event.preventDefault(); if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';"
           ondrop="handleModalImageDrop(event)"
           class="relative bg-black rounded-xl overflow-hidden aspect-video flex items-center justify-center">
-          <video id="scannerVideo" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
+          <video id="scannerVideo" autoplay playsinline muted class="w-full h-full object-contain hidden"></video>
           <canvas id="scannerCanvas" class="w-full h-full object-contain hidden"></canvas>
 
           <!-- Idle Placeholder -->
@@ -3098,28 +3323,29 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
         <h3 id="fbModalTitle" class="text-sm font-bold text-[#1d1d1f] dark:text-white" data-i18n="fbModalTitle">
           แจ้งข้อผิดพลาดการแปล (Report Translation Error)
         </h3>
-        <button onclick="closeFeedbackModal()" class="text-[#86868b] hover:text-[#1d1d1f]">✕</button>
+        <button onclick="closeFeedbackModal()" aria-label="ปิด / Close" class="text-[#86868b] hover:text-[#1d1d1f]">✕</button>
       </div>
 
+      <p class="text-sm" data-th="คัดลอกเฉพาะคำแก้ไขและหมายเหตุลงคลิปบอร์ดของเครื่อง โปรดเว้นข้อมูลส่วนตัว" data-en="Only the correction and notes go to your clipboard. Leave out personal details."></p>
       <div class="space-y-3 text-xs">
         <div>
-          <label class="block text-[#86868b] mb-1" data-i18n="fbOriginalLabel">ข้อความต้นฉบับ:</label>
+          <label for="fbOriginalSource" class="block text-[#86868b] mb-1" data-i18n="fbOriginalLabel">ข้อความต้นฉบับ:</label>
           <input type="text" id="fbOriginalSource" readonly
             class="w-full bg-[#f5f5f7] dark:bg-[#161617] border border-black/[0.06] rounded-lg p-2 font-mono">
         </div>
         <div>
-          <label class="block text-[#86868b] mb-1" data-i18n="fbCurrentLabel">ผลการแปลปัจจุบัน:</label>
+          <label class="block text-[#86868b] mb-1" for="fbCurrentResult" data-i18n="fbCurrentLabel">ผลการแปลปัจจุบัน:</label>
           <input type="text" id="fbCurrentResult" readonly
             class="w-full bg-[#f5f5f7] dark:bg-[#161617] border border-black/[0.06] rounded-lg p-2 font-bold">
         </div>
         <div>
           <label class="block text-[#1d1d1f] dark:text-white font-semibold mb-1"
-            data-i18n="fbExpectedLabel">ข้อความที่ถูกต้องที่ควรจะเป็น *:</label>
-          <input type="text" id="fbExpectedResult" placeholder="พิมพ์ข้อความที่ถูกต้อง..."
+            for="fbExpectedResult" data-i18n="fbExpectedLabel">ข้อความที่ถูกต้องที่ควรจะเป็น *:</label>
+          <input type="text" id="fbExpectedResult" required placeholder="พิมพ์ข้อความที่ถูกต้อง..."
             class="w-full bg-white dark:bg-[#1c1c1e] border border-[#0071e3] rounded-lg p-2 font-semibold outline-none focus:ring-1 focus:ring-[#0071e3]">
         </div>
         <div>
-          <label class="block text-[#86868b] mb-1" data-i18n="fbNotesLabel">ข้อเสนอแนะเพิ่มเติม (ถ้ามี):</label>
+          <label class="block text-[#86868b] mb-1" for="fbNotes" data-i18n="fbNotesLabel">ข้อเสนอแนะเพิ่มเติม (ถ้ามี):</label>
           <textarea id="fbNotes" rows="2"
             class="w-full bg-[#f5f5f7] dark:bg-[#161617] border border-black/[0.06] rounded-lg p-2 outline-none resize-none"></textarea>
         </div>
@@ -5138,7 +5364,7 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
         btnQuizTranslateHelp: 'ใช้เครื่องมือแปลช่วย (+บันทึกสถิติ)',
         readerHeading: 'พื้นที่ฝึกอ่านแบบตัวอักษรไทยกำกับใต้เซลล์ (Interlinear Reader)',
         readerSub: 'พิมพ์ประโยคที่ต้องการฝึกอ่าน จะแจกแจงอักษรไทยใต้เซลล์เบรลล์ทุกตัวโดยตรง',
-        filterMath: '➗ วิทย์-คณิต',
+        filterMath: 'วิทย์และคณิต',
         chartMathHeading: 'สัญลักษณ์คณิตศาสตร์และวิทยาศาสตร์ (Math & Science Notation)',
         importModalTitle: 'นำเข้าใบงานหรือเอกสาร (Import Word / PDF / TXT)',
         importModalSub: 'อัปโหลดไฟล์ข้อความหรือใบงาน เพื่อแปลงเป็นเบรลล์พร้อมพิมพ์หรือส่งเข้าเครื่องปั๊มทันที',
@@ -5146,8 +5372,8 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
         navAbout: 'เกี่ยวกับและเทคโนโลยี',
         modeTextTitle: 'พิมพ์ข้อความ',
         modeImageTitle: 'สแกนจากรูปภาพ',
-        imageHeroTitle: 'สแกนอักษรเบรลล์จากรูปภาพ (Image Scan)',
-        imageHeroSub: 'ถ่ายภาพเอกสารหรือการบ้านของนักเรียน เพื่อถอดรหัสเป็นภาษาไทยอัตโนมัติ',
+        imageHeroTitle: 'สแกนหน้ากระดาษ',
+        imageHeroSub: 'วางกระดาษให้เรียบ ให้แสงส่องจากด้านข้าง และถ่ายให้เห็นครบทุกมุม',
         dropzoneFormatNote: 'รองรับรูปถ่ายกระดาษเบรลล์, เอกสารสแกน, ไฟล์ PNG, JPG, JPEG, WebP',
         samplePhotosLabel: 'ภาพตัวอย่างทดสอบ:',
         sample1: 'ตัวอย่าง ๑: "สวัสดี"',
@@ -5163,7 +5389,7 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
         chartHeroSub: 'เทียบพยัญชนะไทย สระ วรรณยุกต์ และตัวเลข กับรหัสจุดเบรลล์มาตรฐานสากล (แตะที่การ์ดเพื่อฟังเสียงหรือคัดลอก)',
         btnBackToStudio: 'ไปยังหน้าแปลงข้อความ',
         filterAll: 'ทั้งหมด',
-        filterConsonants: 'พยัญชนะ ๔๔ รูป',
+        filterConsonants: 'พยัญชนะ',
         filterVowels: 'สระและวรรณยุกต์',
         filterDigits: 'ตัวเลข',
         chartConsonantsHeading: 'พยัญชนะไทย ๔๔ รูป (44 Thai Consonants)',
@@ -5173,24 +5399,24 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
         navAbout: 'เกี่ยวกับและเทคโนโลยี',
         studioHeroTitle: 'อ่านอักษรเบรลล์เป็นภาษาไทย',
         studioHeroSub: 'ถ่ายภาพหรือเลือกรูป เพื่อถอดรหัสข้อความที่นักเรียนเขียน',
-        directionBrailleToThai: 'อ่านเบรลล์ ➔ ไทย (ข้อความ + ภาพ)',
-        directionThaiToBraille: 'พิมพ์ไทย ➔ เบรลล์',
+        directionBrailleToThai: 'เบรลล์ → ไทย',
+        directionThaiToBraille: 'ไทย → เบรลล์',
         studioHeroTitleB2T: 'อ่านอักษรเบรลล์เป็นภาษาไทย',
         studioHeroSubB2T: 'ถอดรหัสอักษรเบรลล์จากข้อความจุด หรือสแกนจากรูปภาพเอกสารการบ้าน',
         studioHeroTitleT2B: 'พิมพ์ข้อความภาษาไทยเป็นอักษรเบรลล์',
         studioHeroSubT2B: 'พิมพ์ข้อความ หรือเลือกตัวอย่างข้อความด่วน เพื่อแปลงเป็นอักษรเบรลล์มาตรฐาน',
         b2tTextPrompt: 'ใส่อักขระเบรลล์ Unicode หรือใช้แป้นพิมพ์ 6 จุดด้านล่าง',
         subModeText: 'ข้อความ',
-        subModeImage: 'ภาพถ่าย / สแกน',
+        subModeImage: 'รูปภาพ',
         presetsHeader: 'ตัวอย่างข้อความด่วน (PRESETS)',
         presetsClickHint: 'คลิกเพื่อแปลเป็นอักษรเบรลล์ทันที',
-        directionThaiToBraille: 'พิมพ์ไทย ➔ เบรลล์',
+        directionThaiToBraille: 'ไทย → เบรลล์',
         inputLabelBraille: 'ข้อมูลนำเข้า (อักษรเบรลล์)',
         inputLabelThai: 'ข้อมูลนำเข้า (ภาษาไทย)',
         outputLabelThai: 'ผลการแปล (ภาษาไทย)',
         outputLabelBraille: 'ผลการแปล (อักษรเบรลล์)',
         btnUploadPhoto: 'เลือกรูปภาพ',
-        btnScanCamera: 'สแกนกล้อง',
+        btnScanCamera: 'เปิดกล้องสแกน',
         dropzoneText: 'คลิกเพื่อเลือกรูปภาพ หรือลากไฟล์ภาพอักษรเบรลล์มาวางที่นี่',
         placeholderBraille: 'ใส่อักษรเบรลล์ เช่น ⠎⠺⠜⠎⠙⠆ หรือถ่ายภาพด้วยกล้องด้านบน...',
         placeholderThai: 'พิมพ์หรือวางข้อความภาษาไทย เช่น สวัสดี, ขอบคุณครับ...',
@@ -5288,13 +5514,13 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
         camDetectedLabel: 'จุดที่ตรวจจับได้:',
         camThaiLabel: 'แปลเป็นภาษาไทย:',
         btnEditInStudio: 'แก้ไขในหน้าหลัก (Edit in Studio)',
-        fbModalTitle: 'แจ้งข้อผิดพลาดการแปล (Report Translation Error)',
+        fbModalTitle: 'จดคำแปลที่แก้ไข',
         fbOriginalLabel: 'ข้อความต้นฉบับ:',
         fbCurrentLabel: 'ผลการแปลปัจจุบัน:',
         fbExpectedLabel: 'ข้อความที่ถูกต้องที่ควรจะเป็น *:',
         fbNotesLabel: 'ข้อเสนอแนะเพิ่มเติม (ถ้ามี):',
         fbCancelBtn: 'ยกเลิก',
-        fbSubmitBtn: 'ส่งรายงาน'
+        fbSubmitBtn: 'คัดลอกคำแก้ไข'
       },
       en: {
         navStudio: 'Translator',
@@ -5351,7 +5577,7 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
         btnQuizTranslateHelp: 'Translate Helper (+Log Stats)',
         readerHeading: 'Interlinear Classroom Reader',
         readerSub: 'Displays Braille with corresponding Thai letters aligned directly underneath each cell',
-        filterMath: '➗ Math & Science',
+        filterMath: 'Math & science',
         chartMathHeading: 'Math & Science Notation (Studio)',
         importModalTitle: 'Import Worksheet (Word / PDF / TXT)',
         importModalSub: 'Upload worksheets to instantly generate emboss-ready .brf files and printable sheets',
@@ -5359,8 +5585,8 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
         navAbout: 'About & Technology',
         modeTextTitle: 'Text Input',
         modeImageTitle: 'Image Scan',
-        imageHeroTitle: 'Scan Braille from Image (OBR)',
-        imageHeroSub: 'Capture or upload photos of student homework to transcribe into Thai',
+        imageHeroTitle: 'Scan a page',
+        imageHeroSub: 'Lay the page flat, light it from the side and keep all four corners in view.',
         dropzoneFormatNote: 'Supports photos of embossed braille, document scans, PNG, JPG, JPEG, WebP',
         samplePhotosLabel: 'Sample test photos:',
         sample1: 'Sample 1: "Sawasdee"',
@@ -5376,9 +5602,9 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
         chartHeroSub: 'Standard Thai consonants, vowels, tones, and digits with Braille dot codes (tap to listen or copy)',
         btnBackToStudio: 'Go to Translator',
         filterAll: 'All',
-        filterConsonants: '44 Consonants',
-        filterVowels: 'Vowels & Tones',
-        filterDigits: 'Numerals',
+        filterConsonants: 'Consonants',
+        filterVowels: 'Vowels & tones',
+        filterDigits: 'Numbers',
         chartConsonantsHeading: '44 Thai Consonants',
         chartVowelsHeading: 'Vowels, Tone Marks & Special Signs',
         chartDigitsHeading: 'Thai & Arabic Numerals',
@@ -5386,24 +5612,24 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
         navAbout: 'About & Technology',
         studioHeroTitle: 'Read Braille into Thai',
         studioHeroSub: 'Scan or upload photos of student Braille writing to decode into Thai',
-        directionBrailleToThai: 'Braille ➔ Thai (Text + Photo)',
-        directionThaiToBraille: 'Thai ➔ Braille',
+        directionBrailleToThai: 'Braille → Thai',
+        directionThaiToBraille: 'Thai → Braille',
         studioHeroTitleB2T: 'Braille to Thai Translation',
         studioHeroSubB2T: 'Decode Braille from text dots or scan photos of student worksheets',
         studioHeroTitleT2B: 'Thai to Braille Translation',
         studioHeroSubT2B: 'Type Thai text or choose quick presets to translate into standard Braille',
         b2tTextPrompt: 'Enter Braille Unicode or use the 6-dot keypad below',
         subModeText: 'Text',
-        subModeImage: 'Photo / Scan',
+        subModeImage: 'Photo',
         presetsHeader: 'Quick Presets (PRESETS)',
         presetsClickHint: 'Click to translate into Braille instantly',
-        directionThaiToBraille: 'Thai ➔ Braille',
+        directionThaiToBraille: 'Thai → Braille',
         inputLabelBraille: 'Source Input (Braille)',
         inputLabelThai: 'Source Input (Thai)',
         outputLabelThai: 'Translation (Thai)',
         outputLabelBraille: 'Translation (Braille)',
-        btnUploadPhoto: 'Choose Image',
-        btnScanCamera: 'Scan Camera',
+        btnUploadPhoto: 'Choose photo',
+        btnScanCamera: 'Open camera',
         dropzoneText: 'Click to select an image, or drag & drop Braille photos here',
         placeholderBraille: 'Enter Braille e.g. ⠎⠺⠜⠎⠙⠆ or capture with camera above...',
         placeholderThai: 'Type or paste Thai text here e.g. สวัสดี, ขอบคุณครับ...',
@@ -5501,18 +5727,20 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
         camDetectedLabel: 'Detected Braille:',
         camThaiLabel: 'Translated Thai:',
         btnEditInStudio: 'Edit in Studio (Use)',
-        fbModalTitle: 'Report Translation Error',
+        fbModalTitle: 'Translation correction',
         fbOriginalLabel: 'Source Text:',
         fbCurrentLabel: 'Current Translation:',
         fbExpectedLabel: 'Expected Correct Translation *:',
         fbNotesLabel: 'Additional Notes (Optional):',
         fbCancelBtn: 'Cancel',
-        fbSubmitBtn: 'Submit Report'
+        fbSubmitBtn: 'Copy correction'
       }
     };
 
     function setAppLanguage(lang) {
       currentAppLanguage = lang;
+      document.documentElement.lang = lang;
+      toolEl('chartSearchInput').placeholder = lang === 'th' ? 'ค้นหาอักษรหรือหมายเลขจุด' : 'Search letters or dot numbers';
       const dict = LANG_DICT[lang];
       if (!dict) return;
       updateClassLabels();
@@ -5587,6 +5815,10 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
       if (vChart) vChart.classList.add('hidden');
       if (vAbout) vAbout.classList.add('hidden');
 
+      for (const nav of [nStudio, nLearning, nChart, nAbout]) {
+        if (nav.id.toLowerCase() === 'nav' + viewName.toLowerCase()) nav.setAttribute('aria-current','page');
+        else nav.removeAttribute('aria-current');
+      }
       if (nStudio) nStudio.className = inactiveClass;
       if (nLearning) nLearning.className = inactiveClass;
       if (nChart) nChart.className = inactiveClass;
@@ -6737,7 +6969,7 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
 
     function createChartCard(ch, name, braille, dots) {
       return `
-        <div
+        <button type="button"
           onclick="handleChartCardClick('${ch}', '${braille}', '${dots}')"
           class="bg-white dark:bg-[#1c1c1e] border border-black/[0.08] dark:border-white/[0.08] hover:border-[#0071e3] dark:hover:border-[#0071e3] rounded-xl p-3 flex items-center justify-between transition cursor-pointer hover:-translate-y-0.5 shadow-sm group select-none"
           title="${currentAppLanguage === 'th' ? 'แตะเพื่อฟังเสียงและคัดลอก' : 'Tap to listen and copy'}"
@@ -6750,7 +6982,7 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
             <div class="text-2xl braille-font text-[#1d1d1f] dark:text-white font-mono leading-none">${braille}</div>
             <div class="text-[10px] font-mono text-[#0071e3] font-semibold mt-1">จุด ${dots}</div>
           </div>
-        </div>
+        </button>
       `;
     }
 
@@ -6781,13 +7013,17 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
         all: document.getElementById('filterBtnAll'),
         consonants: document.getElementById('filterBtnConsonants'),
         vowels: document.getElementById('filterBtnVowels'),
-        digits: document.getElementById('filterBtnDigits')
+        digits: document.getElementById('filterBtnDigits'),
+        math: document.getElementById('filterBtnMath')
       };
       const active = 'px-3.5 py-1.5 rounded-full transition bg-black/[0.08] dark:bg-white/[0.15] text-[#1d1d1f] dark:text-white shadow-sm';
       const inactive = 'px-3.5 py-1.5 rounded-full transition text-[#86868b] dark:text-[#a1a1a6] hover:text-[#1d1d1f] dark:hover:text-white hover:bg-black/[0.03] dark:hover:bg-white/[0.05]';
 
       for (const [k, el] of Object.entries(btns)) {
-        if (el) el.className = (k === cat) ? active : inactive;
+        if (el) {
+          el.className = (k === cat) ? active : inactive;
+          el.setAttribute('aria-pressed', String(k === cat));
+        }
       }
       renderBrailleChart();
     }
@@ -6957,6 +7193,8 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
       currentB2TSubMode = sub;
       const tabText = document.getElementById('tabB2TText');
       const tabImage = document.getElementById('tabB2TImage');
+      tabImage.setAttribute('aria-pressed', String(sub === 'image'));
+      tabText.setAttribute('aria-pressed', String(sub !== 'image'));
       const panelText = document.getElementById('subPanelB2TText');
       const panelImage = document.getElementById('subPanelB2TImage');
 
@@ -7295,6 +7533,8 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
 
     function updateDirectionUI() {
       const dict = LANG_DICT[currentAppLanguage];
+      toolEl('btnModeBrailleToThai').setAttribute('aria-pressed', String(currentDirection === 'brailleToThai'));
+      toolEl('btnModeThaiToBraille').setAttribute('aria-pressed', String(currentDirection === 'thaiToBraille'));
       const title = document.getElementById('mainSectionTitle');
       const sub = document.getElementById('mainSectionSub');
       const outLabel = document.getElementById('outputCardLabel');
@@ -8015,11 +8255,18 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
         button.title = LANG_DICT[currentAppLanguage]['btn' + name];
         button.setAttribute('aria-label', button.title);
       }
+      toolEl('offlineState').dataset.ready = String(offlineReady || location.protocol === 'file:');
       toolEl('offlineState').textContent = location.protocol === 'file:'
         ? brfMessage('ไฟล์ออฟไลน์', 'Offline file')
         : offlineReady ? brfMessage('✓ พร้อมใช้ออฟไลน์', '✓ Ready offline')
           : brfMessage('ยังไม่ได้บันทึกออฟไลน์', 'Offline copy unavailable');
       if (currentDirection === 'brailleToThai') showMathHelp(toolEl('mathMode').value, readingText.includes('[?]'));
+    }
+    function openPrivacyGuide() {
+      const guide = toolEl('privacyGuide');
+      for (const section of guide.querySelectorAll('section[lang]')) section.hidden = section.lang !== currentAppLanguage;
+      guide.showModal();
+      guide.scrollTop = 0;
     }
     async function prepareOffline() {
       if (location.hostname === 'appassets.androidplatform.net') {
@@ -15305,7 +15552,7 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
 
     // Feedback Modal
     function openFeedbackModal() {
-      document.getElementById('fbOriginalSource').value = document.getElementById('mainInputTextarea').value || '-';
+      toolEl('fbOriginalSource').value = toolEl(currentDirection === 'thaiToBraille' ? 'thaiInputTextarea' : 'mainInputTextarea').value || '-';
       document.getElementById('fbCurrentResult').value = document.getElementById('mainResultDisplay').textContent || '-';
       document.getElementById('fbExpectedResult').value = '';
       document.getElementById('fbNotes').value = '';
@@ -15316,11 +15563,18 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
       document.getElementById('feedbackModal').classList.add('hidden');
     }
 
-    function submitFeedbackReport() {
-      const exp = document.getElementById('fbExpectedResult').value.trim();
-      if (!exp) return;
+    async function submitFeedbackReport() {
+      const field = toolEl('fbExpectedResult');
+      const correction = field.value.trim();
+      if (!correction) { field.value = ''; field.reportValidity(); return; }
+      const note = toolEl('fbNotes').value.trim();
+      if (!await writeClipboard([correction, note].filter(Boolean).join('\n'))) {
+        field.focus();
+        field.select();
+        return;
+      }
       closeFeedbackModal();
-      alert(currentAppLanguage === 'th' ? 'ขอบคุณสำหรับข้อเสนอแนะ รายงานถูกบันทึกเรียบร้อยแล้ว ✓' : 'Thank you! Report saved ✓');
+      showToast(brfMessage('คัดลอกคำแก้ไขแล้ว', 'Correction copied'));
     }
 
     // About Tab Simulator

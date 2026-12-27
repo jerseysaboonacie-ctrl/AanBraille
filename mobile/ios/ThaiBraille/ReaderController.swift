@@ -8,6 +8,8 @@ final class ReaderController: UIViewController, WKNavigationDelegate, WKUIDelega
     private let page = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "release")
     private var reader: WKWebView!
     private var exports: [ObjectIdentifier: URL] = [:]
+    private var ready = false
+    private var pendingDocument: URL?
     private var anchor: CGRect {
         CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1)
     }
@@ -34,6 +36,13 @@ final class ReaderController: UIViewController, WKNavigationDelegate, WKUIDelega
         config.userContentController.add(printer, name: "printWorksheet")
         let setup = """
         window.print = () => window.webkit.messageHandlers.printWorksheet.postMessage(null);
+        // The native app only offers installed voices, even when online.
+        const deviceOnly = document.getElementById('offlineSpeech');
+        if (deviceOnly) {
+          deviceOnly.checked = true;
+          deviceOnly.hidden = true;
+          deviceOnly.addEventListener('click', e => e.preventDefault());
+        }
         // iOS may filter unknown .brf extensions in Files. The reader already
         // validates file size, encoding and the Braille alphabet before import.
         document.getElementById('brfFileInput')?.removeAttribute('accept');
@@ -75,10 +84,99 @@ final class ReaderController: UIViewController, WKNavigationDelegate, WKUIDelega
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        ready = false
         if let page {
             webView.loadFileURL(page, allowingReadAccessTo: page.deletingLastPathComponent())
         }
     }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        guard webView.url == page else { return }
+        ready = true
+        if let pendingDocument {
+            self.pendingDocument = nil
+            openDocument(pendingDocument)
+        }
+        #if DEBUG && targetEnvironment(simulator)
+        checkSimulatorReader()
+        #endif
+    }
+
+    // Files can send an external security-scoped URL before the local HTML
+    // finishes loading. Open read-only and ask for confirmation in the same
+    // preview used by the reader's own Import button.
+    func openDocument(_ url: URL) {
+        guard url.isFileURL, ["brf", "brl"].contains(url.pathExtension.lowercased()) else { return }
+        guard ready else {
+            pendingDocument = url
+            return
+        }
+        DispatchQueue.global(qos: .userInitiated).async {
+            let text = Self.readDocument(url)
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.reader.url == self.page else { return }
+                guard let text else {
+                    self.dialog("เปิดไม่ได้ โปรดเลือกไฟล์ UTF-8 ขนาดไม่เกิน 64 KB / Choose a readable UTF-8 file up to 64 KB.",
+                                confirm: false) { _ in }
+                    return
+                }
+                self.reader.callAsyncJavaScript("""
+                    openBrfImport();
+                    const file = new File([text], name);
+                    await loadBrfFile(document.getElementById('brfFileInput'), file);
+                    """, arguments: ["name": "Document." + url.pathExtension.lowercased(), "text": text],
+                    in: nil, in: .page) { [weak self] result in
+                        if case .failure = result {
+                            self?.dialog("โปรดลองนำเข้าจากแอป / Try Import in the reader.", confirm: false) { _ in }
+                        }
+                    }
+            }
+        }
+    }
+
+    private nonisolated static func readDocument(_ url: URL) -> String? {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        var text: String?
+        NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: nil) { local in
+            guard let file = try? FileHandle(forReadingFrom: local) else { return }
+            defer { try? file.close() }
+            let limit = 64 * 1024
+            guard let data = try? file.read(upToCount: limit + 1), data.count <= limit else { return }
+            text = String(data: data, encoding: .utf8)
+        }
+        return text
+    }
+
+    #if DEBUG && targetEnvironment(simulator)
+    // Only enabled on a freshly launched test simulator. The marker contains
+    // a pass/fail status, never a document or device identifier.
+    private func checkSimulatorReader() {
+        guard let mode = ProcessInfo.processInfo.environment["THAIBRAILLE_CAPTURE"],
+              ["home", "translation"].contains(mode) else { return }
+        let marker = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("reader-" + mode + ".txt")
+        reader.callAsyncJavaScript(#"""
+            const studio = document.getElementById('viewStudio');
+            if (location.protocol !== 'file:' || !studio?.getBoundingClientRect().width ||
+                !document.getElementById('offlineSpeech').checked || typeof runCanvasObr !== 'function') return false;
+            const cells = decodeBrf('SW>SD2\nIR]FR2YN\nKOVUC,N', true);
+            const expected = 'สวัสดี\nโรงเรียน\nขอบคุณ';
+            if (translateBrailleAuto(cells, 'th', false, true, '1').text !== expected ||
+                translateBrailleAuto('⠛⠺', 'th', false, true, '2').text !== 'กล่าวว่า') return false;
+            if (mode === 'translation') {
+                applyImportedBraille(cells, false, '1');
+                const result = document.getElementById('mainResultDisplay');
+                if (result.textContent.trim() !== expected || !result.getBoundingClientRect().width) return false;
+                result.scrollIntoView({block:'center', behavior:'instant'});
+            }
+            return true;
+            """#, arguments: ["mode": mode], in: nil, in: .page) { result in
+                let ok = (try? result.get() as? Bool) == true
+                try? (ok ? "ready" : "failed").write(to: marker, atomically: true, encoding: .utf8)
+            }
+    }
+    #endif
 
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
@@ -90,7 +188,11 @@ final class ReaderController: UIViewController, WKNavigationDelegate, WKUIDelega
             decisionHandler(.download)
         } else {
             decisionHandler(.cancel)
-            if action.navigationType == .linkActivated && url.scheme == "https" && url.host == "liblouis.io" {
+            guard action.navigationType == .linkActivated, action.sourceFrame.isMainFrame,
+                  webView.url == page, url.scheme == "https" else { return }
+            if url.host == "liblouis.io" ||
+                url.absoluteString == "https://jerseysaboonacie-ctrl.github.io/AanBraille/privacy.html" ||
+                url.absoluteString == "https://github.com/jerseysaboonacie-ctrl/AanBraille/issues" {
                 UIApplication.shared.open(url)
             }
         }

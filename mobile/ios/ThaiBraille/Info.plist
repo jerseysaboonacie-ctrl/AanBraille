@@ -22,6 +22,44 @@
     <string>$(CURRENT_PROJECT_VERSION)</string>
     <key>LSRequiresIPhoneOS</key>
     <true/>
+    <key>LSSupportsOpeningDocumentsInPlace</key>
+    <true/>
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>Braille Document</string>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+            <key>LSHandlerRank</key>
+            <string>Alternate</string>
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>io.github.jerseysaboonacie-ctrl.aanbraille.braille-document</string>
+            </array>
+        </dict>
+    </array>
+    <key>UTImportedTypeDeclarations</key>
+    <array>
+        <dict>
+            <key>UTTypeIdentifier</key>
+            <string>io.github.jerseysaboonacie-ctrl.aanbraille.braille-document</string>
+            <key>UTTypeDescription</key>
+            <string>Braille Document</string>
+            <key>UTTypeConformsTo</key>
+            <array>
+                <string>public.text</string>
+            </array>
+            <key>UTTypeTagSpecification</key>
+            <dict>
+                <key>public.filename-extension</key>
+                <array>
+                    <string>brf</string>
+                    <string>brl</string>
+                </array>
+            </dict>
+        </dict>
+    </array>
     <key>NSCameraUsageDescription</key>
     <string>ถ่ายภาพอักษรเบรลล์เพื่ออ่านข้อความในเครื่อง / Photograph Braille pages for on-device reading.</string>
     <key>NSPhotoLibraryUsageDescription</key>

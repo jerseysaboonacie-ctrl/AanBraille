@@ -12,6 +12,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ios-simulator-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   simulator:
     runs-on: macos-15
@@ -20,8 +24,24 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Select the newest installed stable Xcode with the iOS 26 SDK or later
+        run: |
+          python3 - <<'PY' >> "$GITHUB_ENV"
+          from pathlib import Path
+          import re
+          installations = {}
+          for path in Path('/Applications').glob('Xcode_*.app'):
+              version = re.fullmatch(r'Xcode_(\d+(?:\.\d+)*)', path.stem)
+              if version:
+                  installations[tuple(map(int, version[1].split('.')))] = path / 'Contents/Developer'
+          if not installations or max(installations) < (26,):
+              raise SystemExit('No supported Xcode installed')
+          print('DEVELOPER_DIR=' + str(installations[max(installations)]))
+          PY
       - name: Build for iPhone and iPad with no distribution credentials
         run: |
+          xcodebuild -version
+          xcrun --sdk iphonesimulator --show-sdk-version
           xcodebuild -project mobile/ios/ThaiBraille.xcodeproj \
             -scheme ThaiBraille -configuration Debug \
             -destination 'generic/platform=iOS Simulator' \
@@ -33,3 +53,16 @@ jobs:
           test -x "$app/ThaiBraille"
           cmp release/index.html "$app/release/index.html"
           plutil -lint "$app/Info.plist"
+          plutil -lint "$app/PrivacyInfo.xcprivacy"
+      - name: Boot fresh simulators, verify both Thai grades and capture the reader
+        run: |
+          python3 -u mobile/ios/check_simulators.py \
+            "$RUNNER_TEMP/DerivedData/Build/Products/Debug-iphonesimulator/ThaiBraille.app" \
+            "$RUNNER_TEMP/screenshots"
+      - name: Save screenshots for three days
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-simulator-screenshots
+          path: ${{ runner.temp }}/screenshots/*.png
+          retention-days: 3
+          if-no-files-found: error

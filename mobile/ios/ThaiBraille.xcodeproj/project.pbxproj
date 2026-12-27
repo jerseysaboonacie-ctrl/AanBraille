@@ -10,6 +10,7 @@
         A11000000000000000000002 /* ReaderController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000002 /* ReaderController.swift */; };
         A11000000000000000000003 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000003 /* Assets.xcassets */; };
         A11000000000000000000004 /* release in Resources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000004 /* release */; };
+        A11000000000000000000007 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000007 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -19,6 +20,7 @@
         A12000000000000000000004 /* release */ = {isa = PBXFileReference; lastKnownFileType = folder; name = release; path = ../../release; sourceTree = SOURCE_ROOT; };
         A12000000000000000000005 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
         A12000000000000000000006 /* ThaiBraille.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ThaiBraille.app; sourceTree = BUILT_PRODUCTS_DIR; };
+        A12000000000000000000007 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -42,6 +44,7 @@
                 A12000000000000000000002 /* ReaderController.swift */,
                 A12000000000000000000003 /* Assets.xcassets */,
                 A12000000000000000000005 /* Info.plist */,
+                A12000000000000000000007 /* PrivacyInfo.xcprivacy */,
             );
             path = ThaiBraille;
             sourceTree = "<group>";
@@ -101,6 +104,7 @@
             files = (
                 A11000000000000000000003 /* Assets.xcassets in Resources */,
                 A11000000000000000000004 /* release in Resources */,
+                A11000000000000000000007 /* PrivacyInfo.xcprivacy in Resources */,
             );
             runOnlyForDeploymentPostprocessing = 0;
         };
