@@ -82,6 +82,11 @@ class SpeechServerTest(unittest.TestCase):
         self.assertEqual(self.request("POST", "/api/speech", b"{")[0], 400)
         self.assertEqual(self.request("POST", "/api/speech", b"{}", extra_headers="Transfer-Encoding: chunked\r\n")[0], 400)
 
+    def test_voice_and_rate_validation(self):
+        for options in ({"voice": 'Niwat"/>'}, {"voice": []}, {"voice": "unknown"},
+                        {"rate": -1}, {"rate": True}, {"rate": 90.0}, {"rate": "+5%"}):
+            self.assertEqual(self.speech({"text": "สวัสดี", **options})[0], 400)
+
     def test_azure_request_and_audio_response(self):
         os.environ.update(AZURE_SPEECH_KEY="dummy", AZURE_SPEECH_REGION="southeastasia")
         self.assertEqual(json.loads(self.request(path="/api/speech/status")[2]), {"configured": True})
@@ -103,11 +108,25 @@ class SpeechServerTest(unittest.TestCase):
         self.assertEqual(kwargs["headers"]["X-Microsoft-OutputFormat"], "audio-24khz-48kbitrate-mono-mp3")
         root = ET.fromstring(kwargs["body"])
         voice = root.find("{*}voice")
-        self.assertEqual(voice.attrib["name"], "th-TH-PremwadeeNeural")
+        self.assertEqual(voice.attrib["name"], "th-TH-AcharaNeural")
         prosody = voice.find("{*}prosody")
-        self.assertEqual(prosody.attrib["rate"], "-5%")
+        self.assertEqual(prosody.attrib["rate"], "-10%")
         self.assertEqual(prosody.text, text)
         connection.close.assert_called_once()
+
+    def test_voice_options(self):
+        os.environ.update(AZURE_SPEECH_KEY="dummy", AZURE_SPEECH_REGION="southeastasia")
+        with patch.object(app.http.client, "HTTPSConnection") as connect:
+            connection = connect.return_value
+            response = connection.getresponse.return_value.__enter__.return_value
+            response.status = 200
+            response.read.return_value = b"audio"
+            for name in app.THAI_VOICES:
+                for rate in app.SPEECH_RATES:
+                    self.assertEqual(self.speech({"text": "ไทย", "voice": name, "rate": rate})[0], 200)
+                    voice = ET.fromstring(connection.request.call_args.kwargs["body"]).find("{*}voice")
+                    self.assertEqual(voice.attrib["name"], f"th-TH-{name}Neural")
+                    self.assertEqual(voice.find("{*}prosody").attrib["rate"], f"{rate - 100:+d}%")
 
     def test_upstream_redirect_and_failure_are_generic(self):
         os.environ.update(AZURE_SPEECH_KEY="dummy", AZURE_SPEECH_REGION="eastus")

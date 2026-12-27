@@ -3,12 +3,24 @@
 ## Read a student's file
 
 1. Choose **เปิดไฟล์เบรลล์ .brf** or drag a BRF file onto the reader. For clipboard text, paste into the dialog. Tick ASCII BRF only if the typing tool exported Braille ASCII.
-2. Check the preview. Select **เบรลล์ไทย** for Thai text, **Nemeth** or **UEB** for a math sheet, or **Studio** for the app's own formula presets. Ask which code the notetaker used if uncertain.
+2. Check the preview. Select **เบรลล์ไทย** for automatic grade detection, **Nemeth** or **UEB** for a math sheet, or **Studio** for the app's own formula presets. Ask which code the notetaker used if uncertain.
 3. Confirm and check the result with the student before marking. The selector beside the offline indicator lets you change the reading without changing any dots. Select **ข้อความทั่วไป** for the next ordinary page.
 
 Try [page 2](examples/thai.brf) or [page 4](examples/thai-page-4.brf) in Thai mode. Both files contain cells detected in [these real photos](examples/README.md). The BRF files keep the photographed line breaks and blank cells. The photo reader joins wrapped lines into paragraphs. The separate [Nemeth](examples/nemeth.brf) and [UEB](examples/ueb.brf) practice files both start with 1+2 = 3.
 
 The reader accepts six-dot [Braille ASCII](https://github.com/liblouis/liblouis/blob/master/tables/en-us-brf.dis) in .brf files and UTF-8 Unicode Braille in .brf, .brl or .txt files, up to 64 KiB. It preserves padding, line breaks and form feeds in the source. Export uses uppercase Braille ASCII and CRLF. Eight-dot cells cannot be exported as six-dot BRF. Use a notetaker's BRF export for proprietary file types.
+
+## Read Thai Grade 1 or Grade 2
+
+Start with **เบรลล์ไทย → อัตโนมัติ · ระดับ 1 หรือ 2**. The control above the input works for photos, pasted cells and BRF files. The result shows which grade the reader used. Choose **ระดับ 1 · ไม่ย่อ** for ordinary Thai Braille or **ระดับ 2 · อักษรย่อ** for contracted Thai. Switching grades keeps the original dots. A new photo starts in Auto after a previous page. To choose a grade before scanning, clear the previous page first.
+
+For a BRF with page breaks, Auto checks each page separately. On fixed-width pages, **รวมบรรทัดเป็นย่อหน้า** joins wrapped lines before decoding so a line break can fall inside a word. Switch it off to inspect individual lines. BRF export keeps the original cells and page breaks.
+
+If a faint mark creates an impossible Thai tone placement in Grade 2, the app may propose a reading without that dot. Check the line and cell shown in the warning. Use **แสดงผลอ่านที่นับทุกจุด** to compare. The original scan stays available.
+
+The [offline Grade 2 dictionary](data/grade2/README.md) uses Liblouis spellings. Look for **อัตโนมัติ** when the reader chose the grade or **เลือกเอง** when you selected it. If the result says **ระดับไม่ชัดเจน**, the dots allow more than one reading. For instance, ⠬ can mean ช or เช่นนี้. The reader shows the Grade 1 draft and an alternative to check with the student. A page without distinctive contractions can read identically in both grades. Thai text entry still produces ordinary uncontracted Braille.
+
+For a photo, keep the phone parallel to the sheet and light it from the side. If a hand or phone shadow obscures part of the page, retake it with the light moved to the other side. Check numbers and names carefully. The app cannot recover words from completely obscured dots.
 
 ## Math
 
@@ -30,9 +42,19 @@ To restart the local app from this folder, run the following command in Terminal
 
 ## Listen in Thai
 
-For offline narration install a Thai system voice on the device and test **ฟังเสียง**. In **เสียงอ่าน**, enter one pronunciation per line, such as `พ.ศ. = พุทธศักราช`, then choose **บันทึกคำอ่าน**. These literal replacements apply only to narration. They are saved in this browser. Avoid names and private material. The voice can still mispronounce words.
+Open **เสียงอ่าน** and leave **ใช้เสียงในเครื่องเท่านั้น (ออฟไลน์)** checked. This is the default every time the page loads. Choose **ทดลองฟัง** to hear a short Thai sample at **0.9×**. Press **ฟังเสียง · ออฟไลน์** to hear your translation. You can change the speed and voice. This browser remembers those preferences.
 
-For optional [Microsoft Premwadee](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/language-support?tabs=tts), a teacher or administrator needs a Speech resource and its region and key. Azure usage may incur charges. The local Python server calls [Azure Speech REST](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/rest-text-to-speech) with escaped text, the th-TH-PremwadeeNeural voice and a slightly slower speaking rate. Keep the key out of HTML, Git, shared terminals and messages.
+The voice panel shows the name of the installed Thai voice. Auto prefers higher-quality local voices, including enhanced versions of Kanya. If no Thai voice appears, download one in the device’s speech settings while connected, then reopen the reader. Before class, turn off Wi-Fi and mobile data, reload the cached reader and try the sample. Offline mode never sends text to a voice service. If playback fails, it tries another installed voice for the current phrase.
+
+To correct a pronunciation, enter one pair per line, such as `พ.ศ. = พุทธศักราช`, then choose **บันทึกคำอ่าน**. These replacements are saved in this browser and apply only to narration. Avoid names and private material. The voice can still mispronounce words.
+
+### Optional online voices
+
+Only with permission, uncheck **ใช้เสียงในเครื่องเท่านั้น (ออฟไลน์)** and select a browser network voice or enable Azure. Listen and Preview can then send text to that provider. Quiz hints, quick lookups and individual cells always use device voices. Rechecking the box, going offline or reloading clears the online selection.
+
+The optional [Microsoft Azure Thai voices](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/language-support?tabs=tts) include Achara, Premwadee and Niwat. Achara is the first choice for online speech. It was among 15 voices in [Microsoft's listener tests](https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/neural-text-to-speech-extends-support-to-15-more-languages-with-state-of-the-art/1505911). Microsoft reports a group average above 4.1 out of 5 and gives no individual score for Achara.
+
+Azure narration requires a Speech resource, region and key. Azure usage may incur charges. The local Python server sends escaped text to [Azure Speech REST](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/rest-text-to-speech) at the selected speed. Keep the key out of HTML, Git, shared terminals and messages.
 
 To try speech while the original server is running, use this additional command in macOS Terminal from the same folder. It reads the key without displaying it. Open **http://127.0.0.1:8001/**. Use port 8000 instead once that port is free. Different ports have separate browser storage.
 
@@ -46,7 +68,7 @@ To try speech while the original server is running, use this additional command 
 )
 ```
 
-Enable Premwadee in **เสียงอ่าน** only with permission. Press **ฟังเสียง**. The words to speak go to Microsoft through the local server. Photos, logs and saved samples are excluded. The switch resets on reload. The device voice is used offline or if the service fails. Live pronunciation was not tested without Azure credentials.
+With Azure enabled, **ทดลองฟัง** sends the fixed preview sentence to Microsoft through the local server. **ฟังเสียง** sends the Thai reading. Photos, logs and saved samples are excluded. If the service fails, the app tries the device voice. If you lose connectivity during online playback, press Listen again to read offline. The automated tests simulate Azure responses. Listen to a sample with your class before using the voice for lessons.
 
 ## Diamond Challenge
 
@@ -60,9 +82,10 @@ Enable Premwadee in **เสียงอ่าน** only with permission. Press 
 
 ## Verification
 
-Run these from the project folder. The browser tests use temporary Chrome profiles and simulated speech. No live Azure credentials are required.
+Run these from the project folder with a recent Node.js and Python. The browser tests use temporary Chrome profiles and simulated speech. No live Azure credentials are required.
 
 ```sh
+node tests/test_thai_grade2.cjs release/index.html
 ../.venv/bin/python -B tests/test_speech_server.py
 CDP_PORT=9721 ../.venv/bin/python -B tests/test_brf.py
 CDP_PORT=9721 ../.venv/bin/python -B tests/test_classroom_tools.py
@@ -70,4 +93,4 @@ CDP_PORT=9721 ../.venv/bin/python -B tests/test_thai_vowel_order.py
 CDP_PORT=9721 ../.venv/bin/python -B tests/test_grid_choice.py
 ```
 
-The broader Gentle Learning test passed 16 of 22 checks before and after this update. The same issues remain with four uncommon Thai marks, two formulas passed through the ordinary Thai decoder, repeated grading of a correctly answered quiz question and expectations for paragraph breaks in manually entered text. The new math readers are tested separately.
+The development build passed all 22 Gentle Learning checks, including 200 digital practice pages read as paragraphs. The quiz test now checks each answer format on a fresh question and verifies that submitting again earns no extra points. These checks use known cells. Photos can still have missing or extra dots.

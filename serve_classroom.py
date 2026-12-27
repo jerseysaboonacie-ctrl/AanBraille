@@ -22,6 +22,8 @@ MAX_BODY = 32 * 1024
 MAX_TEXT = 2000
 MAX_AUDIO = 2 * 1024 * 1024
 AZURE_TIMEOUT = 12
+THAI_VOICES = ("Achara", "Premwadee", "Niwat")
+SPEECH_RATES = (80, 90, 100, 110)
 REGION = re.compile(r"[a-z][a-z0-9]{0,31}", re.ASCII)
 INVALID_XML = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
 
@@ -34,10 +36,10 @@ def speech_config():
     return None
 
 
-def synthesize(text, key, region):
+def synthesize(text, key, region, voice, rate):
     ssml = (
         '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="th-TH">'
-        '<voice name="th-TH-PremwadeeNeural"><prosody rate="-5%">'
+        f'<voice name="th-TH-{voice}Neural"><prosody rate="{rate - 100:+d}%">'
         f"{escape(text)}</prosody></voice></speak>"
     )
     connection = http.client.HTTPSConnection(
@@ -149,11 +151,17 @@ class ClassroomHandler(BaseHTTPRequestHandler):
         if len(text) > MAX_TEXT:
             self.send_error(413)
             return
+        # Only allow known voice IDs and speeds in the SSML attributes.
+        voice = payload.get("voice", "Achara")
+        rate = payload.get("rate", 90)
+        if voice not in THAI_VOICES or type(rate) is not int or rate not in SPEECH_RATES:
+            self.send_error(400)
+            return
         config = speech_config()
         if not config:
             self.respond_json(503, {"error": "Speech is not configured"})
             return
-        audio = synthesize(text, *config)
+        audio = synthesize(text, *config, voice, rate)
         if audio is None:
             self.respond_json(502, {"error": "Speech service unavailable"})
             return

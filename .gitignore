@@ -10,7 +10,13 @@ __pycache__/
 
 # Local work and exports
 review/
-data/
+data/*
+!data/grade2/
+data/grade2/*
+!data/grade2/README.md
+!data/grade2/th-g2.ctb
+!data/grade2/th.yaml
+!data/grade2/COPYING.LESSER
 tests/results/
 tests/public/
 tests/real/

@@ -139,10 +139,36 @@ try:
       applyImportedBraille(translateThaiToBraille('ไทย').braille);
       return copied === '1+2 = 3' && readingText === 'ไทย' && !toolEl('mathMode').value;
     """)
+    check('Grade 2 import, manual override and unchanged source cells', """
+      const cells = '⠧⠼⠙⠡⠀⠯⠧⠝';
+      openBrfImport();
+      toolEl('brfPaste').value = cells;
+      toolEl('brfPasteAscii').checked = false; previewBrfPaste();
+      toolEl('brfReadingMode').value = 'thai2'; toolEl('brfApply').click();
+      const raw = () => toolEl('mainInputTextarea').value;
+      const expected = 'บรรดา ปัจจุบันนี้';
+      if (readingText !== expected || toolEl('gradeReview').hidden || raw() !== cells) return readingText;
+      setThaiGrade('1');
+      if (readingText === expected || !toolEl('gradeReview').hidden || raw() !== cells) return 'Grade 1 override';
+      applyObrBrailleToStudio(cells,'th',{reflow:'th'});
+      setThaiGrade('auto');
+      if (readingText !== expected || raw() !== cells || toolEl('gradeReview').hidden) return readingText;
+      setThaiGrade('2');
+      if (readingText !== expected || raw() !== cells) return 'Grade 2 override';
+      setThaiGrade('auto');
+      clearMainInput();
+      return toolEl('gradeReview').hidden;
+    """)
     check('speech consent, dictionary, simulated Azure success/failure, stop', """
-      window.deviceLines=[];window.requests=[];window.plays=0;
+      window.deviceLines=[];window.requests=[];window.plays=0;window.spoken=[];
+      window.testVoices=[
+        {name:'Remote',lang:'th-TH',localService:false},
+        {name:'English',lang:'en-US',localService:true},
+        {name:'Kanya',lang:'th_TH',localService:true},
+        {name:'Thai Enhanced',lang:'th-TH',localService:true}
+      ];
       Object.defineProperty(window, 'speechSynthesis', {configurable:true,value:{
-        getVoices:()=>[{localService:true,lang:'th-TH'}], cancel(){}, speak(u){deviceLines.push(u.text)}
+        getVoices:()=>testVoices, cancel(){}, speak(u){deviceLines.push(u.text);spoken.push(u)}
       }});
       window.SpeechSynthesisUtterance = class {constructor(t){this.text=t}};
       window.Audio=class {pause(){} async play(){plays++; this.onended()}};
@@ -155,16 +181,97 @@ try:
       setTranslationDirection('thaiToBraille');
       toolEl('thaiInputTextarea').value = 'ทดสอบ พ.ศ. 2569'; handleThaiInputChange(true);
       toolEl('pronunciationRules').value='ทดสอบ = ทด สอบ'; saveVoiceRules();
+      openClassTools('voice');
+      if (!toolEl('offlineSpeech').checked || !toolEl('onlineVoices').hidden ||
+          !toolEl('voiceAvailability').textContent.includes('Thai Enhanced')) return 'offline by default';
+      toolEl('classTools').close();
+      // Stale or browser-restored cloud controls must have no effect in offline mode.
+      toolEl('usePremwadee').checked = true;
       await speakMainOutput();
       if (requests.length || deviceLines[0] !== 'ทด สอบ พุทธศักราช 2569') return [requests,deviceLines];
+      if (spoken[0].voice.name !== 'Thai Enhanced' || spoken[0].rate !== 0.9) return 'default voice';
+      toolEl('offlineSpeech').checked=false; updateSpeechMode();
+      if (requests.length !== 1 || !requests[0][0].endsWith('/status')) return 'status only after opt-in';
+      requests.length=0;
       toolEl('usePremwadee').checked = true; await speakMainOutput();
       if (requests.length !== 2 || plays !== 1 || JSON.parse(requests[1][1]).text !== deviceLines[0]) return [requests,plays];
+      const sent = JSON.parse(requests[1][1]);
+      if (sent.voice !== 'Achara' || sent.rate !== 90) return sent;
+      toolEl('azureVoice').value='Niwat'; changeVoiceSetting(toolEl('azureVoice'));
+      toolEl('voiceRate').value='80'; changeVoiceSetting(toolEl('voiceRate'));
+      await previewVoice();
+      const sample = JSON.parse(requests.at(-1)[1]);
+      if (sample.voice !== 'Niwat' || sample.rate !== 80 || sample.text.includes('2569')) return sample;
+      refreshDeviceVoices();
+      if (toolEl('deviceVoice').options.length !== 3) return 'device voice list';
+      toolEl('deviceVoice').value='Kanya'; changeVoiceSetting(toolEl('deviceVoice'));
       window.fetch=async path=>path.endsWith('status') ? Response.json({configured:true}) : new Response('',{status:503});
       await speakMainOutput(); stopNarration();
       if (deviceLines.length !== 2 || !toolEl('stopVoice').hidden) return deviceLines;
+      if (spoken[1].voice.name !== 'Kanya' || spoken[1].rate !== 0.8) return 'selected fallback';
       window.fetch=realFetch;
       return toolEl('thaiInputTextarea').value === 'ทดสอบ พ.ศ. 2569' &&
         pronunciation('x² + 1 = 2',true) === 'x ยกกำลัง 2 บวก 1 เท่ากับ 2';
+    """)
+    check('browser network voice requires opt-in and falls back locally', """
+      const menu=toolEl('browserVoice');
+      if (menu.value || toolEl('browserVoicePanel').hidden) return 'voice not opt-in';
+      menu.value='Remote'; changeVoiceSetting(menu);
+      if (appStorage.getItem('tb_browserVoice') || toolEl('usePremwadee').checked) return 'consent';
+      await previewVoice();
+      if (spoken.at(-1).voice.name !== 'Remote') return 'preview';
+      spoken.at(-1).onerror();
+      if (spoken.at(-1).voice.name !== 'Kanya') return 'local fallback';
+      await playNarration('ทดสอบ', 'th-TH');
+      if (spoken.at(-1).voice.name !== 'Kanya') return 'non-listen speech';
+      menu.value=''; changeVoiceSetting(menu);
+      return true;
+    """)
+    check('offline-only speech, local retries, paragraph pauses and stop', r"""
+      let requests=0;
+      window.fetch=()=>{ requests++; throw Error('unexpected network') };
+      try {
+        toolEl('browserVoice').value='Remote';
+        toolEl('offlineSpeech').checked=true; updateSpeechMode();
+        if (toolEl('browserVoice').value || toolEl('usePremwadee').checked) return 'consent not cleared';
+        const first=spoken.length;
+        await playNarration('บทที่ 1\n\nสวัสดีค่ะ! วันนี้วันอะไร', 'th-TH',true);
+        if (spoken[first].voice.name !== 'Kanya' || spoken[first].text !== 'บทที่ 1') return 'preference';
+        spoken[first].onend();
+        if (spoken.length!==first+1) return 'no paragraph pause';
+        await new Promise(r=>setTimeout(r,500));
+        if (spoken[first+1].text !== 'สวัสดีค่ะ!') return 'wrong sentence';
+        spoken[first+1].onerror({error:'voice-unavailable'});
+        if (spoken[first+2].voice.name !== 'Thai Enhanced' ||
+            spoken[first+2].text !== 'สวัสดีค่ะ!') return 'local retry skipped or repeated a phrase';
+        spoken[first+2].onend(); stopNarration();
+        await new Promise(r=>setTimeout(r,250));
+        if (spoken.length!==first+3 || requests || !toolEl('stopVoice').hidden) return 'stop or network';
+        return installedVoices([{name:'Generic',lang:'th-TH',localService:true,default:true},
+          ...testVoices.slice(0,3)],'th-TH')[0].name==='Kanya';
+      } finally { window.fetch=realFetch; }
+    """)
+    check('Thai word boundaries and local-only chart and quiz speech', r"""
+      let requests=0;
+      window.fetch=()=>{ requests++; throw Error('unexpected network') };
+      try {
+        const text = 'นักเรียนทุกคนมีโอกาสศึกษาภาษาไทยและฝึกอ่านอักษรเบรลล์'.repeat(12);
+        const parts = narrationChunks(text, 61);
+        const boundaries = [...new Intl.Segmenter('th',{granularity:'word'}).segment(text)].map(p=>p.index);
+        let end = 0;
+        for (const part of parts) {
+          if (!boundaries.includes(end) || part.length > 61) return parts;
+          end += part.length;
+        }
+        if (parts.join('') !== text) return 'changed text';
+        speakThai('โรงเรียน'); speakSingleChar('ก');
+        if (requests || deviceLines.slice(-2).join(' ') !== 'โรงเรียน ก') return deviceLines;
+        const before = spoken.length;
+        window.testVoices = [{name:'Remote',lang:'th-TH',localService:false}];
+        await playNarration('หนังสือ', 'th-TH');
+        if (requests || spoken.length !== before || !toolEl('stopVoice').hidden) return 'remote default';
+        return true;
+      } finally { window.fetch=realFetch; }
     """)
     check('typing debounce, anonymous CSV, private text confirmation and deletion', """
       flushTyping(); appStorage.removeItem(eventKey);
@@ -230,7 +337,12 @@ try:
       window.fetch=()=>{throw Error('unexpected network')};
       applyImportedBraille(decodeBrf('?1/2#',true),true);
       let utterance='';
-      Object.defineProperty(window,'speechSynthesis',{value:{cancel(){},speak(u){utterance=u.text},getVoices:()=>[]}});
+      if (!toolEl('offlineSpeech').checked || !toolEl('onlineVoices').hidden ||
+          toolEl('usePremwadee').checked || toolEl('voiceRate').value !== '80' ||
+          toolEl('azureVoice').value !== 'Niwat' || appStorage.getItem('tb_deviceVoice') !== 'Kanya') return 'preferences';
+      window.SpeechSynthesisUtterance = class {constructor(t){this.text=t}};
+      Object.defineProperty(window,'speechSynthesis',{value:{cancel(){},speak(u){utterance=u.text},
+        getVoices:()=>[{name:'Kanya',lang:'th-TH',localService:true}]}});
       toolEl('usePremwadee').checked=true; await speakMainOutput();
       return readingText==='1⁄2' && utterance==='1 ส่วน 2' && eventHistory().length===6 || [readingText,utterance,eventHistory()];
     """)

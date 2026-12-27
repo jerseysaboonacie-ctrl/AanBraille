@@ -8,11 +8,11 @@
 | [ภาพถ่าย · Photo](20261216_154908.jpg) · [BRF](thai.brf) · [ผลอ่านภาษาไทย · Thai draft](thai.txt) | [ภาพถ่าย · Photo](20261216_163352.jpg) · [BRF](thai-page-4.brf) · [ผลอ่านภาษาไทย · Thai draft](thai-page-4.txt) |
 | ให้คนพิการทุกประเภทเห็นศักยภาพของตนเอง และส่งเสริมให้สังคมไทยเห็นความสำคัญของการไม่เลือกปฏิบัติ… | โดยมีผู้ได้รับประโยชน์โดยตรงจำนวนไม่น้อยกว่า 20,000 คนผ่านการเผยแพร่ในเครือข่ายสมาชิกสมาคมคนตาบอดแห่งประเทศไทย… |
 
-**ผลอ่านเบื้องต้น** โปรดตรวจทานกับต้นฉบับก่อนใช้งาน โดยเฉพาะตัวเลขและคำที่อ่านได้ไม่ชัด เช่น “ส่งเสริมลพัฒนา” ในตอนท้ายของหน้า 2
+**ผลอ่านเบื้องต้น** โปรดตรวจทานกับต้นฉบับก่อนใช้งาน โดยเฉพาะตัวเลขและคำที่อ่านได้ไม่ชัด
 
 Click a photo and download the full file to try a fresh scan. Each BRF contains the dots the reader detected in that photo. GitHub shows the letters and punctuation of Braille ASCII. Open the file in Thai Braille mode to decode it, or choose **Thai draft** to read the photo result here.
 
-The BRF preserves the page layout. The Thai draft joins wrapped lines into paragraphs. These are unedited readings, so check the wording and numbers against the original. The phrase “ส่งเสริมลพัฒนา” near the end of page 2 needs review.
+The BRF preserves the page layout. The Thai draft joins wrapped lines into paragraphs. These are unedited readings, so check the wording and numbers against the original.
 
 ## Math practice
 
