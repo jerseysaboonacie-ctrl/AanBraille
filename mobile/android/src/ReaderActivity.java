@@ -17,6 +17,7 @@ import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.speech.tts.Voice;
 import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.webkit.*;
 import android.widget.FrameLayout;
 import android.widget.Toast;
@@ -63,6 +64,15 @@ public final class ReaderActivity extends Activity {
         web = new WebView(this);
         frame.addView(web);
         setContentView(frame);
+        if (android.os.Build.VERSION.SDK_INT >= 35) {
+            // Edge-to-edge system icons sit over the light inset padding, even
+            // when the user selects a dark theme inside the reader.
+            frame.setBackgroundColor(android.graphics.Color.WHITE);
+            WindowInsetsController bars = getWindow().getInsetsController();
+            int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                      | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            if (bars != null) bars.setSystemBarsAppearance(light, light);
+        }
         if (android.os.Build.VERSION.SDK_INT >= 33) {
             // Keep student work out of the recent-apps carousel.
             setRecentsScreenshotEnabled(false);
