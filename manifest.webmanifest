@@ -1,7 +1,11 @@
 {
   "name": "ThaiBraille · อ่านอักษรเบรลล์ไทย",
   "short_name": "ThaiBraille",
+  "description": "อ่านภาพอักษรเบรลล์ไทยระดับ 1 และ 2 และไฟล์ BRF เป็นข้อความภาษาไทย พร้อมเสียงอ่านในเครื่อง",
   "lang": "th",
+  "dir": "ltr",
+  "categories": ["education", "utilities"],
+  "prefer_related_applications": false,
   "display": "standalone",
   "start_url": "./",
   "scope": "./",
