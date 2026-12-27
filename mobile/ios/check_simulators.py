@@ -33,15 +33,18 @@ def capture(udid, bundle, mode, output):
     # Only a debug simulator build responds to this marker. No access to
     # camera, photo library, personal accounts or network is needed.
     env = dict(os.environ, SIMCTL_CHILD_THAIBRAILLE_CAPTURE=mode)
-    simctl("launch", "--terminate-running-process", udid, bundle, env=env)
+    print(f"Launching {output.name}", flush=True)
+    simctl("launch", "--terminate-running-process", udid, bundle, env=env, timeout=150)
     container = Path(simctl("get_app_container", udid, bundle, "data"))
     marker = container / "Library" / "Caches" / f"reader-{mode}.txt"
-    deadline = time.monotonic() + 60
+    deadline = time.monotonic() + 120
     while not marker.exists():
         if time.monotonic() > deadline:
+            simctl("io", udid, "screenshot", "--type=png", str(output.with_suffix(".timeout.png")))
             raise TimeoutError(f"Reader did not finish loading for {output.name}")
         time.sleep(0.25)
     if marker.read_text() != "ready":
+        simctl("io", udid, "screenshot", "--type=png", str(output.with_suffix(".failed.png")))
         raise RuntimeError(f"Bundled app failed its {mode} checks")
     time.sleep(1.5)  # Settle WebKit scrolling and the launch animation.
     simctl("io", udid, "screenshot", "--type=png", str(output))
@@ -73,8 +76,12 @@ def main(app, destination):
         print(f"Starting {model['name']} on {runtime['name']}")
         udid = simctl("create", f"Reader-{family}", model["identifier"], runtime["identifier"])
         try:
-            simctl("bootstatus", udid, "-b", timeout=210)
-            simctl("install", udid, str(app))
+            simctl("bootstatus", udid, "-b", timeout=300)
+            # A cold CoreSimulator can finish SpringBoard boot before the
+            # installer is responsive. Require a real install and bundle URL.
+            print(f"Installing {bundle} on {family}", flush=True)
+            simctl("install", udid, str(app), timeout=240)
+            simctl("get_app_container", udid, bundle, "app", timeout=90)
             for mode in ("home", "translation"):
                 capture(udid, bundle, mode, destination / f"{family}-{mode}.png")
         finally:

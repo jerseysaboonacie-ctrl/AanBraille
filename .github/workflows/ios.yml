@@ -14,14 +14,14 @@ permissions:
 
 concurrency:
   group: ios-simulator-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   simulator:
-    runs-on: macos-15
-    timeout-minutes: 15
+    runs-on: macos-26
+    timeout-minutes: 22
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Select the newest installed stable Xcode with the iOS 26 SDK or later
@@ -61,7 +61,7 @@ jobs:
             "$RUNNER_TEMP/screenshots"
       - name: Save screenshots for three days
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: ios-simulator-screenshots
           path: ${{ runner.temp }}/screenshots/*.png
