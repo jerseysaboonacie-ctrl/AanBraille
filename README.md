@@ -2,6 +2,15 @@
 
 [Open the Thai Braille Reader](https://jerseysaboonacie-ctrl.github.io/AanBraille/)
 
+| Device | Install ThaiBraille |
+|---|---|
+| iPhone and iPad | [Open in Safari](https://jerseysaboonacie-ctrl.github.io/AanBraille/?install=ios). Tap **Share → Add to Home Screen**, turn on **Open as Web App** if shown, then tap **Add**. |
+| Android phones and tablets | [Download the signed Android app](https://jerseysaboonacie-ctrl.github.io/AanBraille/download/AanBraille.apk) for Android 8.0 or later with an updated System WebView, or [install the web app in Chrome](https://jerseysaboonacie-ctrl.github.io/AanBraille/?install=android). |
+
+For an offline lesson, launch the web app from its icon once online and wait for **✓ พร้อมใช้ออฟไลน์ / Ready offline**. The Android APK already contains the reader. For offline narration, download a Thai voice in your device settings. Saved work and preferences stay in the app or browser where you created them.
+
+The iPhone and iPad link installs the Home Screen web app. The separate [native iOS project](mobile/ios/) still requires Apple signing for distribution. The [Android build instructions](mobile/android/) include the signing certificate fingerprint. You can also [check the APK checksum](https://jerseysaboonacie-ctrl.github.io/AanBraille/download/AanBraille.apk.sha256).
+
 Thai Braille helps teachers and volunteers read embossed Thai braille alongside their students. Take a photo of a page or open a BRF file to get a Thai draft. You can also type Thai to see the braille, look up individual characters, and practise decoding words.
 
 The reader supports uncontracted Thai Braille (Grade 1) and contracted Thai Braille (Grade 2). Start with Auto. If the same dots have two possible readings, switch grades to compare them without scanning again. For a short Thai word that appears in English, select **Thai** in the language menu.

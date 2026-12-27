@@ -7,6 +7,14 @@
   <title>ThaiBraille - ระบบอ่านและแปลงอักษรเบรลล์ภาษาไทย</title>
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="theme-color" content="#006ad8">
+  <meta name="description" content="อ่านอักษรเบรลล์ไทยระดับ 1 และ 2 จากภาพถ่ายหรือไฟล์ BRF ติดตั้ง ThaiBraille บน iPhone, iPad และ Android เพื่อใช้งานออฟไลน์">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="ThaiBraille">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="icon" type="image/png" href="./icon-192.png">
   <!-- Embedded utilities keep phone scans independent of external scripts and fonts. -->
   <style>
 *, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }
@@ -759,6 +767,13 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
       #mainDropzone { display: none; }
       #mainResultDisplay { line-height: 1.7; font-weight: 500; }
       #modalScanBadge { white-space: normal; }
+      #cameraViewfinderBox { min-height:230px; }
+      #cameraViewfinderBox:has(#viewfinderPlaceholder:not(.hidden)) { aspect-ratio:auto; }
+      #viewfinderPlaceholder { padding:12px; }
+      #viewfinderPlaceholder > div:last-child { flex-wrap:wrap; }
+      #viewfinderPlaceholder label { display:inline-flex; align-items:center; min-height:44px; }
+      #cameraModal > div { max-height:94dvh; }
+      input:not([type=checkbox]):not([type=radio]), textarea { font-size:16px !important; }
     }
   </style>
   <style>
@@ -767,7 +782,7 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
     .class-strip button { font-weight:600; color:#0064c9; padding:.55rem 0; }
     @media(max-width:640px) {
       .class-strip { justify-content:space-between; }
-      .class-actions { width:100%; justify-content:space-between; }
+      .class-actions { width:100%; justify-content:space-between; column-gap:.35rem; font-size:.78rem; }
       .class-strip button { min-height:44px; }
     }
     #brfFileInput, #brfReadingMode { max-width:100%; }
@@ -808,6 +823,48 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
     #thaiGradeSelect option { color:#1d1d1f; background:#fff; }
     #gradeReview { border-inline-start:3px solid #0071e3; padding:6px 10px; margin:8px 0; line-height:1.55; }
     #gradeNote, #modalGradeNote { white-space:pre-line; overflow-wrap:anywhere; }
+    #installApp, #installGuide { --brand:#0064c9; }
+    .dark #installApp, .dark #installGuide { --brand:#75baff; }
+    #installApp { display:inline-flex; align-items:center; gap:5px; color:var(--brand); }
+    #installApp[hidden], #installGuide [hidden], #installLinks[hidden] { display:none!important; }
+    #installGuide { width:min(92vw,32rem); max-height:90vh; max-height:90dvh; margin:auto;
+      padding:clamp(16px,4vw,26px); border-radius:22px; background:#fff; color:#18181b;
+      line-height:1.55; overflow:auto; overscroll-behavior:contain; font-size:1rem; }
+    #installGuide::backdrop { background:rgba(9,15,28,.55); }
+    .dark #installGuide { background:#1c1c1e; color:#fafafa; }
+    #installGuide .install-row { display:flex; align-items:center; gap:.6rem; }
+    #installGuide h2 { flex:1; font-weight:700; font-size:1.18rem; line-height:1.35; }
+    #installGuide .install-logo { width:44px; height:44px; flex:none; }
+    #installTitle:focus { outline:none; }
+    #installGuide #installLang, #installGuide #dismissInstall { width:44px; flex:none; }
+    #installGuide #dismissInstall { display:grid; place-items:center; color:inherit; background:#86868b22; border-radius:50%; }
+    #installGuide button, #installGuide a { font-weight:600; min-height:44px; border-radius:12px; color:var(--brand); }
+    #installGuide button:focus-visible, #installGuide a:focus-visible { outline:3px solid var(--brand); outline-offset:2px; }
+    #installGuide .install-tabs { background:#86868b22; border-radius:14px; padding:4px; margin:1rem 0; }
+    #installGuide .install-tabs button { flex:1; font-size:.92rem; color:inherit; }
+    #installGuide .install-tabs [aria-pressed=true], #installGuide .install-primary {
+      color:white; background:#0064c9; }
+    #installGuide .install-primary { display:flex; align-items:center; justify-content:center; width:100%; padding:10px; }
+    #installGuide ol { list-style:decimal; padding-left:1.4rem; margin:.7rem 0; }
+    #installGuide li { padding-left:.28rem; margin:.45rem 0; }
+    #installGuide li::marker { color:var(--brand); font-weight:bold; }
+    #installGuide .install-hint { font-size:.9rem; margin-top:.75rem; opacity:.86; }
+    #installGuide .install-qr { display:flex; align-items:center; gap:1rem; margin:1rem 0; }
+    #installGuide .install-qr img { width:123px; height:123px; image-rendering:pixelated; border-radius:7px; }
+    #installGuide .install-footer { border-top:1px solid #86868b44; margin-top:1rem; padding-top:.75rem; justify-content:space-between; }
+    #installGuide .install-footer button { padding:0 .5rem; }
+    #installGuide .install-footer button:last-child { background:#86868b22; color:inherit; }
+    #installLinks a { color:#0064c9; text-decoration:underline; }
+    .dark #installLinks a { color:#75baff; }
+    @media(max-width:640px), (pointer:coarse) { #installGuide .install-qr { display:none; } }
+    @media(max-width:380px) {
+      #installGuide .install-logo { display:none; }
+      #installGuide .install-row { gap:.3rem; }
+      #installGuide h2 { font-size:1rem; }
+      .class-actions:has(#installApp:not([hidden])) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+      #installApp { justify-content:center; }
+      #installGuide .install-footer { flex-wrap:wrap; }
+    }
     @media print {
       body:has(#printableWorksheetContainer:not(:empty)) > :not(#printableWorksheetContainer) { display:none !important; }
     }
@@ -953,6 +1010,10 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
           <button type="button" onclick="openClassTools('voice')" data-th="เสียงอ่าน" data-en="Voice settings"></button>
           <button type="button" onclick="openClassTools('stats')" data-th="สถิติในเครื่อง" data-en="Local activity"></button>
           <button type="button" onclick="openClassTools('sample')" data-th="เก็บตัวอย่าง" data-en="Save sample"></button>
+          <button type="button" id="installApp" hidden aria-haspopup="dialog" aria-controls="installGuide">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+            <span data-th="ติดตั้งแอป" data-en="Install"></span>
+          </button>
         </div>
       </div>
       <div id="workspaceBrailleToThai" class="space-y-4">
@@ -2178,6 +2239,10 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
         </p>
       </div>
 
+      <p id="installLinks" class="no-print text-sm" hidden>
+        <span data-th="ติดตั้ง ThaiBraille" data-en="Install ThaiBraille"></span>
+        <a href="?install=ios" lang="en">iPhone / iPad</a> · <a href="?install=android" lang="en">Android</a>
+      </p>
       <!-- TRIBUTE & ATTRIBUTION (HONEST, FACTUAL) -->
       <div class="space-y-3">
         <h3 class="text-xs font-bold text-[#86868b] uppercase tracking-wider" data-i18n="creditsHeading">
@@ -2662,6 +2727,49 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
     </div>
   </div>
 
+  <dialog id="installGuide" class="no-print" aria-labelledby="installTitle">
+    <div class="install-row">
+      <img class="install-logo" id="installLogo" alt="" width="44" height="44">
+      <h2 id="installTitle" tabindex="-1" autofocus data-th="ติดตั้ง ThaiBraille" data-en="Install ThaiBraille"></h2>
+      <button type="button" id="installLang" data-th="EN" data-en="ไทย"></button>
+      <button type="button" id="dismissInstall" aria-label="ปิด / Close">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4L16 16M4 16L16 4"/></svg>
+      </button>
+    </div>
+    <div class="install-tabs install-row" role="group" aria-label="อุปกรณ์ / Device">
+      <button id="installApple" type="button" aria-controls="appleInstructions">iPhone / iPad</button>
+      <button id="installAndroid" type="button" aria-controls="androidInstructions">Android</button>
+    </div>
+    <div class="install-qr">
+      <img id="installCode" width="123" height="123" alt="">
+      <p data-th="สแกนด้วยกล้องมือถือเพื่อเปิดหน้านี้บนอุปกรณ์ที่ต้องการติดตั้ง" data-en="Scan with your phone or tablet to open this guide on the device you want to use."></p>
+    </div>
+    <section id="appleInstructions">
+      <ol>
+        <li data-th="เปิดลิงก์นี้ใน Safari บน iPhone หรือ iPad" data-en="Open this link in Safari on your iPhone or iPad."></li>
+        <li><span data-th="แตะปุ่มแชร์" data-en="Tap Share"></span>
+          <svg aria-hidden="true" style="display:inline;vertical-align:text-bottom;color:var(--brand)" width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13V2m-4 4 4-4 4 4M5 9H2v11h16V9h-3"/></svg>
+          <strong data-th="แล้วเลือก เพิ่มไปยังหน้าจอโฮม" data-en="and select Add to Home Screen."></strong></li>
+        <li data-th="เปิด “เปิดเป็นเว็บแอป” ถ้ามี แล้วแตะ เพิ่ม" data-en="Turn on “Open as Web App” if shown, then tap Add."></li>
+      </ol>
+    </section>
+    <section id="androidInstructions" hidden>
+      <a id="downloadApk" class="install-primary" href="https://jerseysaboonacie-ctrl.github.io/AanBraille/download/AanBraille.apk" download="AanBraille.apk"
+        data-th="ดาวน์โหลดแอป Android (.apk)" data-en="Download Android app (.apk)"></a>
+      <p class="install-hint" id="apkNote" data-th="เปิดไฟล์ที่ดาวน์โหลดแล้วแตะ ติดตั้ง หากอุปกรณ์ไม่อนุญาต ให้ใช้เว็บแอปผ่าน Chrome" data-en="Open the downloaded file and tap Install. If your device blocks APKs, use the Chrome web app below."></p>
+      <button type="button" id="promptInstall" hidden data-th="ติดตั้งเว็บแอปจาก Chrome" data-en="Install web app from Chrome"></button>
+      <ol id="chromeSteps">
+        <li data-th="หากต้องการใช้เว็บแอป ให้เปิดลิงก์นี้ใน Chrome" data-en="For the web app, open this link in Chrome."></li>
+        <li data-th="แตะเมนู ⋮ เลือก เพิ่มลงในหน้าจอหลัก แล้วแตะ ติดตั้ง" data-en="Tap ⋮, choose Add to Home screen, then Install."></li>
+      </ol>
+    </section>
+    <p class="install-hint" data-th="เปิดเว็บแอปจากไอคอนขณะต่ออินเทอร์เน็ตครั้งแรก รอให้ขึ้น “พร้อมใช้ออฟไลน์” เสียงอ่านต้องใช้เสียงภาษาไทยในเครื่อง" data-en="Launch the web app from its icon once while online. Wait for “Ready offline”. Offline narration needs an installed Thai voice."></p>
+    <div class="install-row install-footer">
+      <button type="button" id="copyInstall" data-th="คัดลอกลิงก์" data-en="Copy link"></button>
+      <button type="button" id="closeInstall" data-th="เปิดตัวอ่าน" data-en="Open reader"></button>
+    </div>
+    <output id="installStatus" style="display:block;overflow-wrap:anywhere;font-size:.9rem" aria-live="polite"></output>
+  </dialog>
   <dialog id="classTools" class="no-print" aria-labelledby="toolsTitle" onclose="clearSamplePreview()">
     <div class="tools-row" style="justify-content:space-between">
       <h2 id="toolsTitle"></h2>
@@ -7914,18 +8022,36 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
       if (currentDirection === 'brailleToThai') showMathHelp(toolEl('mathMode').value, readingText.includes('[?]'));
     }
     async function prepareOffline() {
+      if (location.hostname === 'appassets.androidplatform.net') {
+        offlineReady = true;
+        updateClassLabels();
+        return;
+      }
       if (!/^https?:$/.test(location.protocol) || !('serviceWorker' in navigator)) return;
       // Only the release shell has a manifest and worker. Opening the HTML file works independently.
       if (!/\/(?:index\.html)?$/.test(location.pathname)) return;
-      const link = document.createElement('link');
-      link.rel = 'manifest';
-      link.href = './manifest.webmanifest';
-      document.head.append(link);
       try {
         await navigator.serviceWorker.register('./sw.js');
         const reg = await navigator.serviceWorker.ready;
         if (reg.active && new URL(reg.active.scriptURL).href === new URL('./sw.js', location.href).href) {
-          offlineReady = Boolean(await caches.match(new URL('./index.html', location.href).href));
+          try {
+            offlineReady = !!await caches.match(new URL('./index.html', location.href).href);
+          } catch { /* WebKit may only have the service worker's IndexedDB copy. */ }
+          if (!offlineReady) {
+            offlineReady = await new Promise(resolve => {
+              const channel = new MessageChannel();
+              const timer = setTimeout(() => finish(false), 2500);
+              function finish(ready) {
+                clearTimeout(timer);
+                channel.port1.close();
+                resolve(ready);
+              }
+              channel.port1.onmessage = event => finish(event.data?.ready === true);
+              try {
+                reg.active.postMessage({type:'THAIBRAILLE_OFFLINE_READY'}, [channel.port2]);
+              } catch { finish(false); }
+            });
+          }
           updateClassLabels();
         }
       } catch { offlineReady = false; updateClassLabels(); }
@@ -8600,7 +8726,7 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
     function isSupportedImageFile(file) {
       if (!file) return false;
       if (file.type && file.type.startsWith('image/')) return true;
-      return /\.(png|jpe?g|webp|gif|bmp)$/i.test(file.name || '');
+      return /\.(png|jpe?g|webp|gif|bmp|heic|heif|avif)$/i.test(file.name || '');
     }
 
     function triggerDirectPhotoSelect() {
@@ -15285,6 +15411,103 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
   </script>
   <!-- Print Container for A4 Classroom Worksheets (Visible Only When Printing) -->
   <div id="printableWorksheetContainer" class="print-only hidden"></div>
+
+  <script>
+    // Installation shares this very page. A Home Screen launch goes straight
+    // to the reader, including on browsers that save the entire install URL.
+    (() => {
+      if (!/^https?:$/.test(location.protocol) || location.hostname === 'appassets.androidplatform.net' ||
+          !/\/(?:index\.html)?$/.test(location.pathname) || navigator.standalone ||
+          matchMedia('(display-mode: standalone)').matches) return;
+      const params = new URLSearchParams(location.search);
+      if (params.get('collect') === '1') return;
+      const guide = toolEl('installGuide');
+      const base = 'https://jerseysaboonacie-ctrl.github.io/AanBraille/?install=';
+      const codes = {
+        ios:'iVBORw0KGgoAAAANSUhEUgAAACkAAAApAQAAAACAGz1bAAABJElEQVQYGQ3BPUgCUQAH8Pd3EW0Il6DBIPC2WmzpYzFcqk2LPgyhCIrDLSI8COpFIA5B4iBFUE6B4FJBGUhgk0XRIQVeGBpGQ0OnvHheFq/3+0EQiUIQiUIQiUIQicLsJ19tDfyV9dniYJF3y1DBwsWbYRVsZf4io4K/pM6NOEzFJ840COv+bZbCDM7N5HU0R+xDoRx+x33GYwA8Wo0oafBg4XJjFGYsNFXYB1suefcSaOyOTft70TqeaBy68Ld2nb8qo+3cPl3XYQ12PD2k8VPc3Mq6wPw590EZPPGR6QrgeyB7J2poeurPJw6IlnuJOGAqqz23LvD6pFXVwML2aKobLHyU3NHAFjq9zhp4xVaILcL0VEqfOgSRKASRKASRKASR6D9LHoCqVRYV0QAAAABJRU5ErkJggg==',
+        android:'iVBORw0KGgoAAAANSUhEUgAAACkAAAApAQAAAACAGz1bAAABIklEQVQYGQ3BTyiDYRwH8Oe7i+Y2B6clYjectCLlz45c3jn4Uy/tpCWnFb3l8hQxHLC0sB3molZyIM1qkh3EIm+5vK/yL06Sd3q21/su/TyfD4hJHMQkDmISBzGJw+pg3zUN9pNo98QhZj4cMwqhXhd7ohDTe/PZKOzH5IkZhxXop2MN5Ny+jXFY4fHRgg7qrOueOIOzzsx7Be7XylAgA6HmcwsDoN7TrssdUHGtYWMT7mA2GGqBnRRKyofaop7OG/hN+LfmdFQ8S9t3GTjDhYtDH0SprO4aqPr/6hsVVGZjJXrFT9Nq8MALqvaFmBdW68P5jQ/2e8x40SDUq9wRIKbSiVQEYrIcdsuwn5v3lyOw2tSRTx3EJA5iEgcxiYOYxP8BvZ+Cqvz9L5UAAAAASUVORK5CYII='
+      };
+      let platform = /Android/i.test(navigator.userAgent) ? 'android' : 'ios';
+      let promptEvent = null;
+      function updatePrompt() {
+        const available = !!promptEvent && navigator.onLine && /Android/i.test(navigator.userAgent);
+        toolEl('promptInstall').hidden = !available;
+        toolEl('chromeSteps').hidden = available;
+        toolEl('downloadApk').hidden = toolEl('apkNote').hidden = !navigator.onLine;
+      }
+      function choosePlatform(target) {
+        platform = target;
+        const ios = target === 'ios';
+        toolEl('installApple').setAttribute('aria-pressed', String(ios));
+        toolEl('installAndroid').setAttribute('aria-pressed', String(!ios));
+        toolEl('appleInstructions').hidden = !ios;
+        toolEl('androidInstructions').hidden = ios;
+        toolEl('installCode').src = 'data:image/png;base64,' + codes[platform];
+        toolEl('installStatus').textContent = '';
+        const url = new URL(location.href);
+        url.searchParams.set('install', platform);
+        history.replaceState(history.state, '', url);
+        updatePrompt();
+      }
+      function openGuide(target) {
+        toolEl('installLogo').src = './icon-192.png';
+        choosePlatform(target);
+        guide.showModal();
+        guide.scrollTop = 0;
+      }
+      toolEl('installApp').hidden = toolEl('installLinks').hidden = false;
+      toolEl('installApp').onclick = () => openGuide(platform);
+      for (const link of toolEl('installLinks').querySelectorAll('a')) {
+        link.onclick = event => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          openGuide(new URL(link.href).searchParams.get('install'));
+        };
+      }
+      toolEl('installApple').onclick = () => choosePlatform('ios');
+      toolEl('installAndroid').onclick = () => choosePlatform('android');
+      toolEl('installLang').onclick = () => {
+        setAppLanguage(currentAppLanguage === 'th' ? 'en' : 'th');
+        toolEl('installStatus').textContent = '';
+      };
+      toolEl('dismissInstall').onclick = toolEl('closeInstall').onclick = () => guide.close();
+      guide.addEventListener('close', () => {
+        const url = new URL(location.href);
+        url.searchParams.delete('install');
+        history.replaceState(history.state, '', url);
+      });
+      toolEl('copyInstall').onclick = async () => {
+        const link = base + platform;
+        try {
+          await navigator.clipboard.writeText(link);
+          toolEl('installStatus').textContent = brfMessage('คัดลอกลิงก์แล้ว', 'Link copied');
+        } catch { toolEl('installStatus').textContent = link; }
+      };
+      window.addEventListener('beforeinstallprompt', event => {
+        if (!/Android/i.test(navigator.userAgent)) return;
+        event.preventDefault();
+        promptEvent = event;
+        updatePrompt();
+      });
+      window.addEventListener('appinstalled', () => {
+        promptEvent = null;
+        guide.close();
+        toolEl('installApp').hidden = true;
+      });
+      for (const type of ['online','offline']) window.addEventListener(type, updatePrompt);
+      toolEl('promptInstall').onclick = async () => {
+        const request = promptEvent;
+        if (!request) return;
+        promptEvent = null;
+        try { await request.prompt(); } catch { /* Fall back to the browser menu. */ }
+        updatePrompt();
+      };
+      const requested = params.get('install');
+      if (requested === 'ios' || requested === 'android') {
+        window.addEventListener('DOMContentLoaded', () => openGuide(requested));
+      }
+    })();
+  </script>
 
   <!-- Toast Feedback Capsule (Apple Style) -->
   <div id="appToast"
