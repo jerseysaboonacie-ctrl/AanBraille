@@ -2,6 +2,7 @@
 // top-level origin a single message channel. There is no JS reflection API.
 (() => {
   let channel, voices = [], active, id = 0;
+  let pendingCopy, copyId = 0;
   const changes = new EventTarget();
   const post = payload => {
     if (channel) channel.postMessage(JSON.stringify(payload));
@@ -17,8 +18,12 @@
         changes.dispatchEvent(new Event('voiceschanged'));
         return;
       }
-      if (!active) return;
       const [kind, token] = data.split(':');
+      if (kind === 'copied' || kind === 'copy-failed') {
+        if (pendingCopy && Number(token) === copyId) pendingCopy(kind === 'copied');
+        return;
+      }
+      if (!active) return;
       if (Number(token) !== id) return;
       const current = active;
       active = null;
@@ -41,6 +46,20 @@
       post({action:'speak', id:++id, voice:utterance.voice.name, rate:utterance.rate, text:utterance.text});
     }
   };
+  window.aanCopy = text => new Promise((resolve, reject) => {
+    if (!channel || pendingCopy || navigator.userActivation?.isActive === false) {
+      reject(new Error('Copy requires a user action'));
+      return;
+    }
+    const timeout = setTimeout(() => pendingCopy(false), 3000);
+    pendingCopy = ok => {
+      clearTimeout(timeout);
+      pendingCopy = null;
+      if (ok) resolve();
+      else reject(new Error('Clipboard unavailable'));
+    };
+    post({action:'copy', id:++copyId, text});
+  });
   window.aanSave = (name, text) => post({action:'save', name, text});
   window.aanPrint = () => post({action:'print'});
 })();

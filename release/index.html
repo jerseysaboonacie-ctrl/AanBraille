@@ -903,7 +903,7 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
       html { scroll-padding-top:112px; -webkit-text-size-adjust:100%; }
       body { --accent:#005fc7; --subtle:#555e6d; --tint:#e9f2ff; --surface:#fff; }
       .dark body { --accent:#87c3ff; --subtle:#c1c7d1; --tint:#182f4a; --surface:#1c1c1e; }
-      body > header { background:var(--surface); }
+      body > header.sticky { background:var(--surface) !important; }
       body select, body input[type=text], #brfFileInput { height:48px; }
       #viewAbout a, #privacyGuide a { display:inline-flex; align-items:center; min-height:48px; }
       #modalBrailleDetails summary { min-height:48px; padding-block:13px; }
@@ -993,7 +993,7 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
       #mainResultDisplay { word-break:normal; }
       #viewStudio .class-actions button { padding-inline:4px; }
       #cameraControlsBar > div { min-width:0; }
-      #viewStudio .class-actions:has(#installApp:not([hidden])) { display:grid; grid-template-columns:repeat(auto-fit,minmax(105px,1fr)); }
+      #viewStudio .class-actions:has(#installApp:not([hidden])) { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); }
       #installApp { justify-content:center; }
       #viewStudio:not(.hidden) { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:center; }
       #viewStudio > div { grid-column:1/-1; margin-top:0; min-width:0; }
@@ -1041,13 +1041,14 @@ html.dark .dark\:hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 2
       #largeTextControlBar button { white-space:normal; }
       footer > div > div:last-child > div:last-child { justify-content:center; }
     }
+    @media screen and (max-width:475px) {
+      #viewStudio .class-actions:has(#installApp:not([hidden])) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
     @media screen and (max-width:375px) {
       body main { padding:12px 10px; }
       #photoActions button { font-size:14px; gap:4px; }
       #photoActions svg { width:18px; }
       #viewStudio #workspaceBrailleToThai > div { padding:10px 10px 4px; }
-      #viewStudio .class-actions:has(#installApp:not([hidden])) { grid-template-columns:repeat(2,minmax(0,1fr)); }
-      #viewStudio .class-actions:not(:has(#installApp:not([hidden]))) { display:flex; }
       #btnModeBrailleToThai, #btnModeThaiToBraille { font-size:13px; }
       #viewfinderPlaceholder { padding:8px; }
       #viewfinderPlaceholder > div:last-child { gap:4px; }

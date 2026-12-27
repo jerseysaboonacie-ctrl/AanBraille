@@ -3,10 +3,14 @@ package io.github.jerseysaboonacie_ctrl.aanbraille;
 import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.ClipDescription;
+import android.content.ClipboardManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.PersistableBundle;
 import android.print.PrintAttributes;
 import android.print.PrintManager;
 import android.speech.tts.TextToSpeech;
@@ -59,6 +63,12 @@ public final class ReaderActivity extends Activity {
         web = new WebView(this);
         frame.addView(web);
         setContentView(frame);
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            // Keep student work out of the recent-apps carousel.
+            setRecentsScreenshotEnabled(false);
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
+        }
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -75,6 +85,18 @@ public final class ReaderActivity extends Activity {
             private boolean retried;
 
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                // Only public, fixed destinations can open outside this document.
+                String link = r.getUrl().toString();
+                if (r.isForMainFrame() && r.hasGesture() && !r.isRedirect() && PAGE.equals(v.getUrl()) &&
+                    ("https://github.com/jerseysaboonacie-ctrl/AanBraille/issues".equals(link) ||
+                     "https://jerseysaboonacie-ctrl.github.io/AanBraille/privacy.html".equals(link) ||
+                     "https://liblouis.io/".equals(link))) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl()).addCategory(Intent.CATEGORY_BROWSABLE));
+                    } catch (ActivityNotFoundException | SecurityException e) {
+                        notifyUser("เปิดลิงก์ไม่ได้ / No browser available");
+                    }
+                }
                 return true;
             }
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
@@ -91,14 +113,20 @@ public final class ReaderActivity extends Activity {
                 // an app has no INTERNET permission. Use the same packaged data.
                 if (retried || !r.isForMainFrame() || !PAGE.equals(r.getUrl().toString())) return;
                 retried = true;
-                try (InputStream html = getAssets().open("index.html")) {
-                    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-                    byte[] chunk = new byte[16384];
-                    for (int n; (n = html.read(chunk)) != -1;) bytes.write(chunk, 0, n);
-                    v.loadDataWithBaseURL(PAGE, bytes.toString("UTF-8"), "text/html", "UTF-8", PAGE);
-                } catch (IOException e) {
-                    notifyUser("เปิดแอปไม่ได้ / Could not load the reader");
-                }
+                new Thread(() -> {
+                    try (InputStream html = getAssets().open("index.html")) {
+                        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+                        byte[] chunk = new byte[16384];
+                        for (int n; (n = html.read(chunk)) != -1;) bytes.write(chunk, 0, n);
+                        String page = bytes.toString("UTF-8");
+                        runOnUiThread(() -> {
+                            if (!isDestroyed() && !isFinishing())
+                                v.loadDataWithBaseURL(PAGE, page, "text/html", "UTF-8", PAGE);
+                        });
+                    } catch (IOException e) {
+                        notifyUser("เปิดแอปไม่ได้ / Could not load the reader");
+                    }
+                }, "reader-assets").start();
             }
             @Override public void onPageFinished(WebView v, String url) {
                 if (!PAGE.equals(url) || isDestroyed()) return;
@@ -255,11 +283,29 @@ public final class ReaderActivity extends Activity {
         });
     }
 
+    private void copy(String text, int id) {
+        // Never read the clipboard. Do not expose student work in Android's
+        // copy preview. Keep the IPC payload below the Binder transaction limit.
+        boolean copied = false;
+        if (hasWindowFocus() && !text.isEmpty() && text.length() <= 100000) {
+            try {
+                ClipData clip = ClipData.newPlainText("AanBraille", text);
+                PersistableBundle flags = new PersistableBundle();
+                flags.putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true);
+                clip.getDescription().setExtras(flags);
+                getSystemService(ClipboardManager.class).setPrimaryClip(clip);
+                copied = true;
+            } catch (RuntimeException ignored) { }
+        }
+        channel.postMessage(new WebMessage((copied ? "copied:" : "copy-failed:") + id));
+    }
+
     private void receive(String data) {
         if (data == null || isFinishing()) return;
         try {
             JSONObject msg = new JSONObject(data);
             switch (msg.getString("action")) {
+                case "copy": copy(msg.getString("text"), msg.getInt("id")); break;
                 case "save": save(msg.getString("name"), msg.getString("text")); break;
                 case "print":
                     PrintManager print = (PrintManager)getSystemService(PRINT_SERVICE);
@@ -285,8 +331,13 @@ public final class ReaderActivity extends Activity {
     }
 
     @Override public void onBackPressed() {
+        handleBack();
+    }
+
+    private void handleBack() {
         web.evaluateJavascript("(function(){const dialog=document.querySelector('dialog[open]');" +
             "if(dialog){dialog.close();return true;}" +
+            "if(document.querySelector('#feedbackModal:not(.hidden)')){closeFeedbackModal();return true;}" +
             "if(!document.getElementById('cameraModal').classList.contains('hidden')){closeCameraModal();return true;}" +
             "if(!document.getElementById('importModal').classList.contains('hidden')){closeImportModal();return true;}" +
             "if(currentView!=='studio'){switchView('studio');return true;}return false;})()", consumed -> {

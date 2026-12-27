@@ -1,7 +1,11 @@
 /build/
+/android-proof/
 *.p12
 *.jks
 *.keystore
 *.pass
 *.apk
+*.aab
+*.apks
+*.pepk
 __pycache__/

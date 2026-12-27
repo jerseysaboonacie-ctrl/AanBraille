@@ -10,6 +10,8 @@ PAGE = "https://appassets.androidplatform.net/index.html"
 CASES = json.loads((ROOT.parents[1]/"tests"/"grade2-pages.json").read_text(encoding="utf-8"))
 with ZipFile(ROOT/"build"/"AanBraille.apk") as apk:
     html = apk.read("assets/index.html")
+with ZipFile(ROOT/"build"/"AanBraille.aab") as bundle:
+    assert bundle.read("base/assets/index.html") == html
 
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(channel="chrome", headless=True, args=["--disable-background-networking"])
@@ -28,8 +30,15 @@ with sync_playwright() as playwright:
     page = context.new_page()
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(PAGE)
-    assert page.evaluate("offlineReady && !navigator.onLine && toolEl('offlineSpeech').checked")
-    print("PASS packaged document, offline status and speech default")
+    assert page.evaluate("offlineReady && !navigator.onLine && toolEl('offlineSpeech').checked && toolEl('offlineSpeech').disabled")
+    print("PASS APK/AAB packaged document, offline status and local-only speech")
+    page.evaluate("openPrivacyGuide()")
+    privacy = page.locator("#privacyGuide")
+    assert privacy.is_visible() and "GitHub" in privacy.inner_text()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+    privacy.locator("button").first.click()
+    assert not privacy.is_visible()
+    print("PASS offline privacy notice opens and closes at 390 px")
     scores = page.evaluate("""cases => cases.map(p => {
       const result = readBrailleDocument(p.braille,'auto',true);
       const letters = t => t.replace(/[\\s⠀]/g,'');
@@ -44,6 +53,7 @@ with sync_playwright() as playwright:
         const message = JSON.parse(event.data);
         events.push(message);
         if (message.action === 'speak') ports.port1.postMessage('end:'+message.id);
+        if (message.action === 'copy') ports.port1.postMessage('copied:'+message.id);
       };
       window.postMessage('aan-local',location.origin,[ports.port2]);
       ports.port1.postMessage(JSON.stringify([{lang:'th-TH',name:'Local test',quality:400,localService:true}]));
@@ -52,6 +62,11 @@ with sync_playwright() as playwright:
       await new Promise(r=>setTimeout(r,100));
       if (narration) throw Error('Preview still in progress');
       applyImportedBraille(decodeBrf('SW>SD2',true));
+      openFeedbackModal();
+      toolEl('fbExpectedResult').value = 'คำแก้ไข';
+      toolEl('fbNotes').value = 'ทดสอบ';
+      await submitFeedbackReport();
+      if (!toolEl('feedbackModal').classList.contains('hidden')) throw Error('Correction not copied');
       exportToBrfFile();
       classDownload('diamond-activity.csv','text/csv','sample');
       classDownload('reviewed-samples.json','application/json','[]');
@@ -60,8 +75,9 @@ with sync_playwright() as playwright:
       return events;
     }""")
     assert any(m["action"]=="speak" and m["voice"]=="Local test" for m in messages), messages
+    assert [m["text"] for m in messages if m["action"]=="copy"] == ["คำแก้ไข\nทดสอบ"], messages
     assert [m["text"] for m in messages if m["action"]=="save"] == ["SW>SD2","sample","[]"], messages
     assert messages[-1]["action"]=="print"
     assert not unexpected and not errors, (unexpected, errors)
-    print("PASS simulated Android TTS, BRF, CSV, JSON, print messages, no external requests or JS errors")
+    print("PASS simulated Android TTS, correction-only clipboard, BRF, CSV, JSON, print messages, no external requests or JS errors")
     browser.close()

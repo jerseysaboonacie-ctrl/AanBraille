@@ -14,7 +14,7 @@ permissions:
 
 concurrency:
   group: ios-simulator-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   simulator:
@@ -60,6 +60,7 @@ jobs:
             "$RUNNER_TEMP/DerivedData/Build/Products/Debug-iphonesimulator/ThaiBraille.app" \
             "$RUNNER_TEMP/screenshots"
       - name: Save screenshots for three days
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ios-simulator-screenshots
