@@ -1,7 +1,7 @@
 // Keep only the public shell. Photos, speech, query strings and other URLs never enter storage.
 const scope = self.registration.scope;
 const cachePrefix = 'thaibraille-shell-' + scope + '-';
-const shell = cachePrefix + 'v2';
+const shell = cachePrefix + 'v3';
 const assets = ['index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 const urlFor = asset => new URL(asset, scope).href;
 
